@@ -1,0 +1,7 @@
+import sys;sys.dont_write_bytecode=True
+from pw import S
+s=S(sys.argv[1]);r=s.ev("""()=>{const W=baseWorld();CFG.fog=1;liveMatch({map:'harbor',A:W[3],B:W[8],you:0,style:'calls',toWin:7,rt:60,seed:7,startT:0,dif:'normal'});cancelAnimationFrame(LV.raf);const M=LV.M,V=LV.V;M.start();lvBot();
+ let acc=0,t=0;const jerk=[],cam=[],draw=[];const h=M.ag.map(()=>[]);let c=[];for(let f=0;f<1800;f++){const dt=1/60+(Math.sin(f*1.7)*.0015);acc+=dt;while(acc>=1/30){M.step(1/30);acc-=1/30;for(const e of M.ev.splice(0))V.on(e)}if(M.phase==='done'){M.nextUp();M.plan();M.start()}const q=performance.now();V.draw(dt,acc*30);draw.push(performance.now()-q);
+ M.ag.forEach((a,i)=>{if(a.hp<=0||M.time<1){h[i]=[];return}const w=[a.px+(a.x-a.px)*acc*30,a.py+(a.y-a.py)*acc*30],l=h[i];l.push([w[0],w[1],dt]);if(l.length>3)l.shift();if(l.length===3){const v1=[(l[1][0]-l[0][0])/l[1][2],(l[1][1]-l[0][1])/l[1][2]],v2=[(l[2][0]-l[1][0])/l[2][2],(l[2][1]-l[1][1])/l[2][2]];jerk.push(Math.hypot(v2[0]-v1[0],v2[1]-v1[1])*V.cam.z/60)}});c.push([V.cam.x*V.cam.z,V.cam.y*V.cam.z]);if(c.length>3)c.shift();if(c.length===3)cam.push(Math.hypot(c[2][0]-2*c[1][0]+c[0][0],c[2][1]-2*c[1][1]+c[0][1]))}
+ const p=(l,q)=>+l.slice().sort((a,b)=>a-b)[Math.floor(l.length*q)].toFixed(3);return{player_jolt_px:{p50:p(jerk,.5),p99:p(jerk,.99),max:p(jerk,.9999)},camera_jolt_px:{p99:p(cam,.99),max:p(cam,.9999)},draw_ms:{p50:p(draw,.5),p95:p(draw,.95),max:p(draw,.999)}}}""")
+print(sys.argv[1],r);s.end()

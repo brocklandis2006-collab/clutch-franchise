@@ -4,7 +4,7 @@ const DB=(()=>{let p=null;const mem=new Map();const open=()=>p||(p=new Promise(r
  return{async get(k){try{const v=await tx("readonly",s=>s.get(k));if(v!==undefined)return v}catch(e){}if(mem.has(k))return mem.get(k);try{const v=localStorage.getItem("clutch."+k);return v?JSON.parse(v):undefined}catch(e){return undefined}},
   async set(k,v){mem.set(k,v);if(await open()){await tx("readwrite",s=>s.put(v,k));return true}try{localStorage.setItem("clutch."+k,JSON.stringify(v));return true}catch(e){return false}},async del(k){mem.delete(k);try{await tx("readwrite",s=>s.delete(k))}catch(e){}try{localStorage.removeItem("clutch."+k)}catch(e){}}}})();
 let SLOT=null,saveT=0,saveBad=0;const SLOTS=4;
-const slotMeta=()=>({name:me().n,mode:G.mode==="gm"?"Owner / GM":"Head coach",when:`${halfN(G.h)}, week ${(G.d/7|0)+1}`,at:Date.now(),t:{p:me().p,s:me().s,ic:me().ic,sh:me().sh,id:me().id}});
+const slotMeta=()=>({name:G.mode==="pro"&&proMe()?proMe().name:me().n,mode:G.mode==="gm"?"Owner / GM":G.mode==="pro"?"Pro player":"Head coach",when:`${halfN(G.h)}, week ${(G.d/7|0)+1}`,at:Date.now(),t:{p:me().p,s:me().s,ic:me().ic,sh:me().sh,id:me().id}});
 async function saveNow(){if(!G||SLOT==null)return;try{await DB.set("slot"+SLOT,JSON.stringify(G));const m=await DB.get("meta")||[];m[SLOT]=slotMeta();await DB.set("meta",m);saveBad=0}catch(e){console.warn(e);if(!saveBad++)toast("Saving failed. The browser may be out of space. Use Export to keep your career.","bad")}}
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,350)};
 async function slotList(){const m=await DB.get("meta")||[];const o=[];for(let i=0;i<SLOTS;i++)o.push(m[i]?Object.assign({i},m[i]):null);return o}

@@ -1,0 +1,7 @@
+const fs=require("fs"),vm=require("vm");const src=["10_util.js","20_maps.js"].map(f=>fs.readFileSync(__dirname+"/../src/"+f,"utf8")).join("\n");
+const {MAPS,nav,MW,MH}=vm.runInThisContext("(()=>{"+src+";return{MAPS,nav,MW,MH}})()");
+for(const m of MAPS){const N=nav(m.id);let walk=0,un=0;const f=N.field(...N.tS);for(let i=0;i<MW*MH;i++)if(!N.g[i]){walk++;if(f[i]>=1e8)un++}
+ console.log("\n"+m.name,"floor",walk,"unreachable",un);
+ for(const s of"AB"){const S=N.sites[s];S.routes.forEach((r,i)=>{let p=N.tS,d=0;r.p.forEach(q=>{d+=N.dist(...p,...q);p=q});console.log(" ",s,r.n,"T",d.toFixed(0),"CT",N.dist(...N.cS,...p).toFixed(0),"stage",S.stage[i],"door",p)});console.log("   holds",S.holds.length,"post",S.post.length,"plants",S.plants.length,"CT->site",N.dist(...N.cS,...S.plant).toFixed(0))}
+ console.log("  mid T",N.dist(...N.tS,...N.midR.at(-1)).toFixed(0),"CT",N.dist(...N.cS,...N.mid).toFixed(0),"midH",N.midH.length,"A<->B",N.dist(...N.sites.A.plant,...N.sites.B.plant).toFixed(0));
+ if(process.argv[2]===m.id||process.argv[2]==="all"){const ch=[];for(let y=0;y<MH;y++){let l="";for(let x=0;x<MW;x++){let c=" #TLWO"[N.g[y*MW+x]];if(c===" "&&N.ht[y*MW+x])c=N.ht[y*MW+x]===1?"+":"/";for(const s of"AB"){const S=N.sites[s];if(S.holds.some(h=>(h.x|0)===x&&(h.y|0)===y))c="h";if(S.post.some(h=>(h.x|0)===x&&(h.y|0)===y))c="p";if(S.plant[0]===x&&S.plant[1]===y)c=s;if(S.stage.some(h=>h[0]===x&&h[1]===y))c="s"}if(N.midH.some(h=>(h.x|0)===x&&(h.y|0)===y))c="m";l+=c}ch.push(l)}console.log(ch.join("\n"))}}

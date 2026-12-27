@@ -1,0 +1,5 @@
+const E=require("./load.js")("MAPS,Match,baseWorld,engTeam");const W=E.baseWorld();
+const run=(side,call,at,f)=>{let r=[];for(let i=0;i<42;i++){const m=E.MAPS[i%7].id,M=new E.Match({map:m,seed:i*31+7,startT:0,teams:[E.engTeam(W[(i*2)%20],m),E.engTeam(W[(i*2+1)%20],m)]});M.round=4;M.ag.forEach(a=>{a.money=6500;a.hp=0});M.plan();M.start([{buy:"full",strat:"default"},{buy:"full",strat:"std"}]);let d=0,g=0;while(M.phase!=="done"&&g++<9000){if(!d&&M.time>=at){d=1;if(call)M.call[side]=call}M.step(1/30)}r.push(f(M))}return r.reduce((a,b)=>a+b,0)/r.length};
+const pB=M=>M.bomb.site==="B"?1:0,pA=M=>M.bomb.site==="A"?1:0,sv=M=>M.teams[0].ag.filter(a=>a.hp>0).length,w=M=>M.win===0?1:0;
+for(const c of[null,"A","B"])console.log("T call",c,"plants A",run(0,c,5,pA).toFixed(2),"B",run(0,c,5,pB).toFixed(2),"win",run(0,c,5,w).toFixed(2));
+console.log("T save survivors",run(0,null,6,sv).toFixed(2),"->",run(0,"save",6,sv).toFixed(2));for(const c of["slow","group","go"])console.log("T",c,"win",run(0,c,8,w).toFixed(2));for(const c of[null,"A","B","spread","push","back"])console.log("CT",c,"T plants",run(1,c,8,M=>M.bomb.site?1:0).toFixed(2),"T win",run(1,c,8,w).toFixed(2));

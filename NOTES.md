@@ -1,0 +1,39 @@
+# Clutch Franchise: START HERE (v9, Dec 27, 2026)
+Esports management sim, one HTML file. Lives in the **private** repo `brocklandis2006-collab/clutch-franchise`. Nothing is published. Never push it to the hockey repo, and never push hockey files here.
+**Set up:** clone, run `./build.sh` -> `dev/clutch.html` (not in git). Needs python3 and node; browser tests also need `pip install playwright` with Chromium. Run tests from the repo folder, e.g. `python3 test/quick.py d`.
+
+## What the user wants
+- 16-bit pixel style everywhere. Short plain replies with a play-test list after each version. Progress checks with pictures.
+- CS2-style first, more esports later. Weapons and gear with CS2's variety, own names and designs, good-looking models.
+- Quick play = an exhibition you coach, or play as one of the five.
+- Planning lines are ALWAYS pixelated marching dashes, on every screen. Players on the map look like tactical operators; gamer headshots stay in menus.
+- Three coaching styles chosen before a match; adjustable length. Made-up world plus importer. No real money. Phones sideways for matches.
+- Next, in the order suggested to him: v10 feel and fixes from his play-test; v11 deeper world (rivalries, press, academies, fans and streaming, staff); v12 more maps and modes, saved replays; v13 a second esport under the same org, planned with him first.
+
+## Files (src/, joined in number order)
+10 helpers · 20 maps (rectangles + `nav()`; `df`/`pp` = defender/post-plant balance) · 30 engine (`Match`: weapons `WP`, plans `STRATS`, team brains `tacT`/`tacCT`, one player `brain`/`fight`/`aim`/`fire`) · 40 teams, names, ratings · 41 veto · 42 career world (`G`) · 50 icons and logos, 51 faces (from the hockey game) · 55 interface helpers, `CFG` · 59 gun models · 60 sprites · 61 map pictures · 62 `View` (match drawing) · 63 sound · 70 saves (IndexedDB "clutch") · 72 live match, shop, calls, orders · 74 quick play, series · 76 career pages · 78 roster editor and importer · 90 menu, armory · 99 start.
+Engine and world run in Node without a browser.
+
+## Tests (test/)
+`par.sh N` balance per map · `matchup.js` plan vs plan · `calls.js` every call · `odd.js` strange behaviour · `world.js gm|coach HALVES TEAM` · `quick.py`, `live2.py d|p`, `career.py d|p gm|coach N`, `shop.py`, `data.py` (saves, import) · `fuzz.py`, `cfuzz.py` random buttons · `smooth.py` · `zoom.py d MAP N` pictures.
+
+## Measured at v1
+About 6.6 kills a round, 47% headshots, first kill wins 72%, attackers win 45 to 62% by map (Monsoon highest, Foundry lowest). A team 4 points better wins about 79% of maps.
+Not checked: real phones, how it sounds, how it feels to a person.
+
+## v2 + v3 (Dec 27)
+- `31_brains.js`: hide/save (never the enemy spawn), post-plant positions around the real bomb, leaving before the blast (`safeField`), two-sided retakes with fake defuses, `threat()` = how strongly each site is under attack, proportional rotations, scouting peeks, flanks. Attackers go through a hole after a kill, back off after quick losses, wait out smokes. `test/post.js` measures it: 0 bomb deaths, 0 saves in enemy spawn in 800 rounds (v1: 65% and 68%).
+- `73_phone.js` + `82_phone.css`: body classes ph / up / side. Match = map, faces at the edges, one Calls button (sheet). Buy phase = own screen. Careers = bottom tabs (left rail sideways). `test/phone.py` audits six sizes for overlap, overflow and tiny buttons; columns marked `hs`/`hm` hide on phones.
+
+## v4 to v9, one build (Dec 27)
+Build to `dev/clutch.html` with `./build.sh` (syntax check included); copy to `clutch-franchise.html` in the repo root only when it is ready to play. Git history has v1 and v3 as their own commits (old builds for `oldsave.py`: `git show COMMIT:clutch-franchise.html > /tmp/v1.html`).
+- **Maps** `20_maps.js` (96x60, 3 routes a site, `hi` raised floor, `ramp`, `win` = pits you shoot over, `mark` landmark), `61_mapart.js`, `64_dress.js` (buildings, landmarks, details). `N.step/N.blk/N.ray(slope)` handle height: walk up half a level, drop anywhere. Plant spots avoid open ground (`expo`), which doubled plants on some maps. `df`/`pp` per map tune defense and post-plant.
+- **Operators** `65_ops.js` `opSpr` (5 directions, 6 steps, idle, crouch, down; palettes per map and side). Arms, reload, throw, sling, hop off ledges in `62_view.js`; `weather()` there too.
+- **Skins** `66_skins.js` (35 finishes, 28 patterns, wear, stickers, locker `LK` in DB key "locker", challenges, coins), `92_locker.js` screens. Never real money. `skinFor(M,a,k)` decides what a player carries; `a.pOwn` = whose gun it was.
+- **Replays** `75_replay.js`: `Rec` keeps 10 frames a second in memory only, `repMatch` feeds the normal View; highlights, analysis, heat maps from `M.kl`.
+- **Strategy board** `77_board.js`: plans in DB key "plans", strategy key `c:<id>`, engine `play/custom`, tactic phase "cust".
+- **Playing** `32_human.js` (engine side, `a.human`, `a.inp`) and `79_play.js` (keyboard, touch, controller, HUD, range). Opponents can't see you beyond `o.reach` 30 tiles; `o.soft` scales damage taken by difficulty.
+- **Pro career** `43_pro.js` (mode "pro", `G.pro`: trust, training, offers, goals, moments) and `79_pro.js`.
+- Fixed on the way: `emit` overwrote a kill's time, so trades, reads and regrouping after a death never worked since v1. Help was blank on phones (`.hs` clash).
+- Tests added: `ops skins locker board replay play pad prob oldsave` (.py), `human human2 pro why2 trade` (.js). `cfuzz.py` takes mode pro. `oldsave.py v1.html v3.html` opens old careers.
+- Measured: attackers win 45 to 57% per map, plants 29 to 68%, 0 to 1% of attackers die to their own bomb. Never tested: real phones, a real controller, sound, how it feels to a person.

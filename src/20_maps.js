@@ -1,78 +1,96 @@
-// ===== Maps: 64 x 40 tiles, carved out of solid rock from rectangles =====
-// rooms [x,y,w,h,callout,floor] · tall [x,y,w,h] blocks sight · low [x,y,w,h] waist-high cover · routes end at the door of the site
-const MW=64,MH=40;
+// ===== Maps: 96 x 60 tiles, carved out of solid rock from rectangles =====
+// rooms [x,y,w,h,callout] · hi = raised floor (one level up) · ramp = the way up · win = window: see and shoot through, can't walk through
+// tall blocks sight · low is waist-high cover · mark = the landmark [kind,x,y,w,h] · routes end at a door of the site · smoke = the defenders' ways in
+const MW=96,MH=60;
 const MAPS=[
-{id:"saltworks",df:.22,pp:1,name:"Saltworks",theme:"desert",blurb:"Long lanes and an open middle. Snipers love it.",
- t:[2,15,7,9],ct:[54,15,8,9],A:[42,3,13,10],B:[42,27,13,10],
- rooms:[[4,4,4,12,"T ramp"],[4,3,31,5,"A long"],[34,4,9,4,"A door"],[8,18,19,4,"T mid"],[25,13,12,13,"Mid"],[36,18,9,4,"Mid door"],[44,15,11,9,"CT"],[30,8,4,6,"Catwalk"],[33,9,10,3,"A short"],[4,23,4,12,"T tunnels"],[4,32,29,4,"B tunnels"],[32,31,11,4,"B door"],[29,25,4,5,"Lower mid"],[32,27,11,3,"B short"],[55,8,4,8,"A back"],[53,8,6,3,"A back"],[47,12,3,4,"A ramp"],[55,23,4,8,"B back"],[53,28,6,3,"B back"]],
- tall:[[46,6,2,2],[51,4,2,1],[45,31,2,2],[51,34,2,2],[30,18,2,2],[15,4,2,1],[17,34,2,1],[27,15,1,2]],
- low:[[49,8,2,1],[44,10,1,1],[43,4,1,1],[49,29,2,1],[47,35,1,1],[34,23,2,1],[33,15,1,2],[26,23,1,1],[23,6,1,1],[26,33,1,1],[48,19,1,2],[20,19,1,1]],
- routes:{A:[["A long",[[10,5],[22,5],[40,5]]],["A short",[[18,19],[27,17],[31,10],[41,10]]]],B:[["B tunnels",[[6,33],[18,33],[41,32]]],["B short",[[18,20],[28,22],[31,27],[41,28]]]],M:[["Mid",[[18,19],[27,20]]]]},
- smoke:{A:[[56,9],[48,13]],B:[[56,29],[41,28]]},mid:[35,19]},
-{id:"harbor",df:.45,name:"Harbor 9",theme:"docks",blurb:"Containers everywhere. Close fights, fast rotations.",
- t:[2,29,9,9],ct:[52,3,10,8],A:[40,24,14,12],B:[20,3,14,10],
- rooms:[[10,33,23,4,"A main"],[32,31,9,4,"A door"],[7,21,4,9,"T stairs"],[9,19,23,5,"Mid"],[30,16,9,9,"Yard"],[38,19,9,3,"Connector"],[43,20,4,5,"Connector"],[34,11,4,6,"CT mid"],[34,9,19,4,"Dock road"],[3,8,4,22,"Pier"],[3,5,18,4,"B main"],[24,12,4,8,"Crane"],[33,4,20,3,"B back"],[56,10,4,18,"Warehouse"],[53,26,7,4,"A back"]],
- tall:[[44,28,3,2],[49,32,3,2],[41,33,1,1],[24,5,3,2],[29,9,2,2],[33,19,2,2],[17,20,2,2],[20,34,2,1],[4,18,2,1],[23,22,2,1]],
- low:[[47,25,1,2],[51,27,1,1],[45,33,2,1],[21,10,2,1],[30,4,1,2],[27,8,1,1],[36,17,1,1],[14,21,1,1],[28,20,1,2],[12,7,1,1],[28,34,1,1],[44,10,2,1],[57,18,1,1]],
- routes:{A:[["A main",[[13,34],[26,34],[39,32]]],["Connector",[[9,24],[22,21],[34,23],[44,21]]]],B:[["B main",[[4,24],[5,12],[18,6]]],["Crane",[[9,24],[20,20],[25,15]]]],M:[["Mid",[[9,24],[21,21]]]]},
- smoke:{A:[[55,27],[45,22]],B:[[35,5],[26,15]]},mid:[33,17]},
-{id:"frostline",df:.95,name:"Frostline",theme:"snow",blurb:"A mirrored research station. Win the middle, win the map.",
- t:[27,32,10,7],ct:[25,4,14,6],A:[4,8,14,12],B:[46,8,14,12],
- rooms:[[6,34,22,4,"A tunnel"],[6,23,4,12,"A hall"],[7,19,4,5,"A door"],[36,34,22,4,"B tunnel"],[54,23,4,12,"B hall"],[53,19,4,5,"B door"],[30,23,4,10,"T mid"],[24,14,16,10,"Reactor"],[30,9,4,6,"CT mid"],[17,16,8,3,"A connector"],[39,16,8,3,"B connector"],[13,3,13,4,"A back"],[13,3,4,6,"A back"],[38,3,13,4,"B back"],[47,3,4,6,"B back"]],
- tall:[[8,11,2,2],[13,15,2,2],[5,17,1,1],[50,12,3,2],[56,10,2,1],[31,17,2,2],[26,20,1,2],[37,16,1,2],[16,35,2,1],[46,35,2,1]],
- low:[[11,9,1,1],[6,14,2,1],[15,11,1,2],[48,16,1,2],[54,16,2,1],[47,10,1,1],[27,16,2,1],[35,21,2,1],[29,4,1,1],[34,5,1,1],[7,28,1,1],[56,29,1,1],[21,17,1,1],[32,12,1,1]],
- routes:{A:[["A hall",[[18,35],[8,32],[9,21]]],["A connector",[[31,28],[26,19],[19,17]]]],B:[["B hall",[[44,35],[55,32],[54,21]]],["B connector",[[32,28],[37,19],[44,17]]]],M:[["Reactor",[[31,30],[31,24]]]]},
- smoke:{A:[[15,6],[19,17]],B:[[49,6],[44,17]]},mid:[31,14]},
-{id:"neon",df:.65,name:"Neon Row",theme:"city",blurb:"Night market streets. Tight corners and a wide boulevard.",
- t:[53,15,9,10],ct:[2,14,9,10],A:[12,2,15,10],B:[13,28,15,10],
- rooms:[[56,4,4,12,"T alley"],[38,4,21,5,"Arcade"],[26,4,13,4,"A main"],[43,18,11,4,"Boulevard"],[29,13,15,12,"Market"],[10,17,20,4,"CT street"],[30,8,3,6,"Balcony"],[26,9,7,3,"A side"],[56,24,4,11,"T subway"],[40,31,19,4,"Subway"],[27,32,14,4,"B main"],[34,24,3,6,"Noodle bar"],[27,28,10,3,"B side"],[4,5,4,10,"A back"],[4,5,9,3,"A back"],[4,23,4,11,"B back"],[4,31,10,3,"B back"],[18,11,3,7,"Heaven stairs"]],
- tall:[[16,5,2,2],[22,8,2,2],[24,3,1,1],[17,31,2,2],[23,34,2,2],[36,17,3,2],[31,21,2,1],[48,5,2,1],[48,33,2,1],[24,17,2,1]],
- low:[[20,4,1,2],[14,9,2,1],[21,30,1,1],[15,35,1,2],[25,30,1,1],[41,15,1,2],[33,15,1,1],[40,22,1,1],[14,19,1,1],[34,6,1,1],[33,34,1,1],[57,10,1,1],[57,29,1,1],[6,18,1,2]],
- routes:{A:[["Arcade",[[57,8],[45,6],[29,5]]],["Balcony",[[48,19],[41,17],[31,14],[28,10]]]],B:[["Subway",[[57,28],[48,32],[30,33]]],["Noodle bar",[[48,20],[41,20],[35,25],[29,29]]]],M:[["Boulevard",[[49,19],[42,19]]]]},
- smoke:{A:[[10,6],[19,13]],B:[[11,32],[29,29]]},mid:[28,18]},
-{id:"monsoon",df:.25,name:"Monsoon",theme:"jungle",blurb:"Flooded temple ruins. Strong for patient attackers.",
- t:[2,2,10,9],ct:[45,19,10,9],A:[46,2,14,12],B:[16,26,14,12],
- rooms:[[11,4,21,4,"A path"],[31,3,6,7,"Shrine"],[36,5,11,4,"A gate"],[3,10,4,22,"B steps"],[3,30,14,4,"Well"],[10,9,5,7,"Vines"],[12,12,13,4,"T mid"],[24,11,15,14,"Courtyard"],[38,14,9,3,"Waterfall"],[45,13,4,4,"Waterfall"],[23,24,4,3,"Drain"],[38,21,10,4,"CT mid"],[45,21,7,12,"CT garden"],[54,13,4,12,"A back"],[29,32,20,4,"River"]],
- tall:[[50,5,2,2],[55,9,2,2],[48,10,1,1],[20,30,2,2],[25,34,2,2],[29,16,2,2],[34,20,2,2],[20,5,2,1],[33,5,1,2],[4,14,1,1]],
- low:[[53,3,1,2],[52,10,2,1],[57,6,1,1],[23,28,2,1],[18,35,1,1],[28,31,1,1],[26,20,1,2],[33,13,2,1],[42,22,1,1],[36,34,1,1],[56,20,1,1],[48,27,1,1],[17,13,1,1],[28,5,1,1]],
- routes:{A:[["A path",[[15,5],[27,6],[43,6]]],["Waterfall",[[13,11],[25,14],[37,15],[46,15]]]],B:[["B steps",[[4,13],[4,28],[14,31]]],["Drain",[[13,12],[24,16],[25,25]]]],M:[["Courtyard",[[13,13],[24,14]]]]},
- smoke:{A:[[56,15],[46,15]],B:[[31,33],[24,27]]},mid:[37,22]},
-{id:"foundry",df:.95,name:"Foundry",theme:"factory",blurb:"Two sites, wall to wall. Rotations take seconds.",
- t:[2,15,8,10],ct:[50,14,9,11],A:[26,3,14,12],B:[28,25,14,10],
- rooms:[[9,16,10,8,"Yard"],[12,5,4,12,"Pipes"],[15,6,12,4,"A main"],[18,17,25,5,"Main hall"],[31,14,4,4,"Ladder"],[33,21,4,5,"Stairs"],[12,23,4,12,"Scrapyard"],[15,28,14,4,"B main"],[12,33,4,5,"Outside"],[12,35,36,3,"Outside"],[44,29,4,8,"Silo"],[41,30,6,3,"Silo"],[42,16,12,6,"Control"],[39,6,15,4,"A back"],[51,6,4,9,"A back"],[50,21,4,8,"B back"],[41,26,12,3,"B back"]],
- tall:[[30,6,2,2],[35,10,2,2],[27,12,1,1],[32,28,2,2],[37,32,2,1],[29,33,1,1],[26,18,2,2],[13,18,2,2],[30,36,2,1],[39,18,1,2],[45,18,1,1]],
- low:[[33,4,1,2],[28,9,1,1],[38,5,1,1],[38,13,1,1],[35,27,1,1],[30,31,1,1],[40,28,1,2],[21,20,1,1],[34,18,1,1],[20,7,1,1],[21,30,1,1],[46,7,1,1],[47,20,1,1],[52,24,1,1],[13,28,1,1]],
- routes:{A:[["Pipes",[[13,14],[14,8],[24,7]]],["Ladder",[[16,20],[24,20],[32,16]]]],B:[["B main",[[13,25],[14,30],[26,29]]],["Outside",[[13,30],[14,36],[32,37],[45,34],[43,31]]]],M:[["Main hall",[[14,21],[20,19]]]]},
- smoke:{A:[[41,7],[32,16]],B:[[43,27],[35,22]]},mid:[41,19]},
-{id:"belvedere",df:.2,name:"Belvedere",theme:"village",blurb:"Hill town above the vines. Brutal close-range B site.",
- t:[52,28,10,10],ct:[17,3,11,9],A:[36,3,14,11],B:[7,24,14,12],
- rooms:[[55,11,4,18,"Vineyard"],[49,8,10,4,"A main"],[45,27,8,4,"T street"],[31,17,15,11,"Piazza"],[40,13,4,5,"Steps"],[17,16,15,4,"CT lane"],[15,8,4,10,"CT lane"],[5,8,13,4,"CT lane"],[24,33,29,4,"Banana wall"],[20,31,5,6,"B main"],[24,23,8,3,"Kitchen"],[20,25,5,4,"Kitchen"],[24,23,3,5,"Kitchen"],[5,10,4,15,"B back"],[18,4,19,3,"A back"]],
- tall:[[40,6,2,2],[45,9,2,2],[37,11,1,1],[11,28,2,2],[16,32,2,2],[37,21,3,2],[33,18,1,1],[56,18,2,1],[36,34,2,1],[24,17,2,1]],
- low:[[43,4,1,1],[47,5,1,2],[39,10,1,1],[14,26,1,1],[9,33,2,1],[18,28,1,1],[43,19,1,2],[34,25,2,1],[50,29,1,1],[30,35,1,1],[45,34,1,1],[16,13,1,1],[27,5,1,1],[52,10,1,1],[6,17,1,1]],
- routes:{A:[["Vineyard",[[57,24],[57,13],[52,9]]],["Steps",[[48,28],[43,24],[41,16]]]],B:[["Banana wall",[[49,34],[34,35],[23,33]]],["Kitchen",[[48,28],[35,23],[26,24],[22,27]]]],M:[["Piazza",[[49,28],[44,23]]]]},
- smoke:{A:[[34,5],[41,15]],B:[[6,21],[22,27]]},mid:[33,19]}];
+{id:"saltworks",df:.66,pp:1.35,name:"Saltworks",theme:"desert",blurb:"Long lanes, a raised catwalk and a wide open middle. Snipers love it.",
+ t:[3,24,10,12],ct:[82,24,11,12],A:[60,3,20,15],B:[58,42,20,15],
+ rooms:[[5,10,6,15,"T ramp"],[5,3,34,7,"A long"],[37,3,8,12,"Long corner"],[44,5,17,6,"A main"],[13,22,12,15,"T plaza"],[24,26,13,7,"T mid"],[36,20,19,19,"Mid"],[34,15,22,5,"Catwalk"],[55,13,6,5,"A short"],[54,27,9,6,"Mid door"],[62,23,13,12,"CT mid"],[74,26,9,7,"CT"],[5,35,6,15,"T tunnels"],[5,48,25,7,"Lower tunnels"],[28,43,14,13,"Salt pit"],[41,47,18,6,"B main"],[16,36,5,9,"Back alley"],[16,41,14,5,"Back alley"],[45,38,6,5,"B stairs"],[45,42,14,4,"B short"],[80,13,6,12,"A back"],[79,6,7,8,"A back"],[67,17,5,7,"A ramp"],[82,35,6,11,"B back"],[77,44,11,7,"B back"],[66,34,5,9,"B ramp"],[24,14,11,5,"Overlook"],[20,18,6,5,"Overlook"]],
+ hi:[[36,15,20,5],[55,13,4,5],[66,4,9,6],[67,49,8,7]],ramp:[[34,15,2,5],[59,13,2,5],[64,5,2,4],[69,10,3,2],[65,50,2,4],[70,47,3,2],[43,20,4,2]],win:[[45,11,3,4],[55,22,1,3]],
+ mark:["fountain",43,27,5,5],tall:[[63,13,3,2],[74,12,3,3],[52,6,2,2],[61,44,3,3],[73,44,3,2],[72,53,2,2],[17,4,3,2],[29,6,2,2],[15,50,3,2],[33,47,3,3],[17,27,2,3],[51,35,3,2],[66,27,3,2],[38,35,2,2],[50,47,2,2]],
+ low:[[70,14,2,1],[61,8,1,2],[77,7,1,1],[62,16,1,1],[65,54,2,1],[60,51,1,1],[76,50,1,2],[40,22,1,1],[51,23,2,1],[38,30,1,2],[24,8,2,1],[9,5,1,1],[27,29,1,1],[57,31,1,1],[71,32,2,1],[10,52,1,1],[25,51,1,1],[46,51,1,1],[41,44,1,1],[84,17,1,1],[84,40,1,1],[46,16,1,1],[52,18,1,1],[21,33,1,2],[80,29,1,2]],
+ routes:{A:[["A long",[[8,14],[10,6],[30,6],[41,8],[58,7]]],["Catwalk",[[22,20],[28,16],[40,17],[54,16],[61,15]]],["Mid",[[28,29],[40,30],[57,29],[66,25],[69,18]]]],B:[["Tunnels",[[8,42],[10,51],[32,52],[56,50]]],["B short",[[28,29],[40,33],[47,40],[57,43]]],["Back alley",[[18,38],[24,43],[33,45],[44,49],[57,48]]]],M:[["Mid",[[18,29],[28,29],[38,28]]]]},
+ smoke:{A:[[82,11],[69,19]],B:[[80,47],[68,40]]},mid:[56,29]},
+{id:"harbor",df:.72,pp:1.2,name:"Harbor 9",theme:"docks",blurb:"Containers, cranes and water on every side. Close fights, fast rotations.",
+ t:[3,45,13,12],ct:[78,4,15,12],A:[58,38,21,16],B:[29,3,20,16],
+ rooms:[[15,50,31,6,"A main"],[45,46,14,8,"A gate"],[6,30,7,16,"T stairs"],[12,30,25,7,"Mid lane"],[36,23,20,17,"Yard"],[55,29,10,6,"Connector"],[62,33,6,6,"Connector"],[40,39,6,8,"Crates"],[4,13,7,18,"Pier"],[4,5,13,9,"Boathouse"],[16,7,14,6,"B main"],[22,20,14,6,"Warehouse"],[22,25,6,6,"Warehouse"],[32,18,6,4,"B side"],[48,7,31,7,"Dock road"],[54,13,7,11,"CT mid"],[82,15,7,16,"Customs"],[72,28,17,6,"Customs"],[73,33,6,6,"A top"],[78,41,11,7,"A back"],[84,30,5,14,"A back"],[60,18,12,6,"Office"],[70,20,4,9,"Office"],[44,18,6,6,"Gantry"],[26,40,15,5,"Net shed"],[20,43,8,8,"Net shed"]],
+ hi:[[60,18,12,6],[44,18,6,5],[31,5,7,6],[69,46,8,7],[4,5,8,9]],ramp:[[70,24,4,2],[59,19,1,4],[46,23,3,2],[38,6,2,4],[33,11,3,2],[67,48,2,4],[72,44,3,2],[12,8,2,4],[6,14,3,1]],win:[[62,24,5,5],[38,14,1,1],[56,40,2,3]],
+ mark:["crane",43,28,5,6],tall:[[42,12,4,3],[41,5,3,2],[60,41,4,2],[62,49,3,3],[74,41,3,2],[25,52,4,2],[36,51,2,2],[17,32,4,2],[27,34,3,2],[51,26,3,3],[38,35,3,3],[60,9,4,2],[72,10,3,2],[25,21,4,2],[7,20,2,3],[78,30,3,2],[50,49,2,2],[31,41,3,2]],
+ low:[[31,15,2,1],[46,10,1,2],[37,16,1,1],[29,12,1,1],[66,40,2,1],[59,46,1,2],[70,51,1,1],[77,49,1,1],[66,52,1,1],[20,53,1,1],[42,53,1,1],[9,34,1,1],[33,31,1,1],[49,35,1,2],[41,25,2,1],[57,31,1,1],[64,34,1,1],[57,16,1,1],[84,20,1,2],[86,35,1,1],[55,51,1,1],[13,11,1,1],[21,9,1,1],[34,22,1,1],[80,43,1,1],[23,47,1,1]],
+ routes:{A:[["A main",[[14,52],[30,53],[47,50],[57,49]]],["Connector",[[9,34],[24,33],[38,31],[58,31],[65,38]]],["Net shed",[[17,50],[24,45],[34,42],[43,42],[47,48],[57,47]]]],B:[["Boathouse",[[8,36],[7,20],[12,9],[28,9]]],["Warehouse",[[9,34],[20,33],[25,27],[30,22],[35,19]]],["Gantry",[[24,33],[40,26],[47,24],[47,20],[47,18]]]],M:[["Mid lane",[[9,36],[20,33],[34,33]]]]},
+ smoke:{A:[[80,44],[75,36]],B:[[51,10],[47,20]]},mid:[53,31]},
+{id:"frostline",df:.8,pp:1.3,name:"Frostline",theme:"snow",blurb:"A research station around a reactor. Win the middle, win the map.",
+ t:[41,47,14,10],ct:[41,3,14,11],A:[4,13,20,17],B:[72,13,20,17],
+ rooms:[[13,49,29,6,"A tunnel"],[7,36,7,19,"A hall"],[8,29,7,8,"A door"],[19,33,14,8,"Lab"],[13,33,7,5,"Lab door"],[24,40,6,10,"Vent"],[23,19,12,6,"A connector"],[34,19,28,20,"Reactor"],[45,38,6,10,"T mid"],[45,13,6,7,"CT mid"],[32,34,3,4,"Lab hatch"],[54,49,29,6,"B tunnel"],[82,36,7,19,"B hall"],[81,29,7,8,"B door"],[63,33,14,8,"Server room"],[76,33,7,5,"Server door"],[66,40,6,10,"Garage"],[61,19,12,6,"B connector"],[61,34,3,4,"Server hatch"],[19,5,23,6,"A back"],[12,5,8,9,"A back"],[54,5,23,6,"B back"],[76,5,8,9,"B back"],[30,10,5,10,"A stairs"],[61,10,5,10,"B stairs"]],
+ hi:[[34,19,28,4],[6,15,7,7],[83,15,7,7],[24,33,9,4]],ramp:[[36,23,4,2],[56,23,4,2],[13,17,2,4],[8,22,4,2],[81,17,2,4],[85,22,4,2],[45,18,6,1],[33,19,1,4],[62,19,1,4],[22,33,2,4],[26,37,4,2],[32,33,1,4]],win:[[35,30,1,1],[27,25,4,8],[65,25,4,8]],
+ mark:["reactor",45,28,6,6],tall:[[17,16,3,3],[14,25,3,2],[7,26,2,2],[79,16,3,2],[76,24,3,3],[87,25,2,2],[38,31,2,3],[56,30,3,2],[40,35,3,2],[52,36,2,2],[23,51,3,2],[70,51,3,2],[34,51,2,2],[60,51,2,2],[28,7,3,2],[64,7,3,2],[9,42,2,2],[84,43,2,2],[68,36,2,2]],
+ low:[[20,22,1,2],[10,24,2,1],[16,28,1,1],[21,14,2,1],[75,20,1,2],[83,26,2,1],[79,28,1,1],[73,15,1,1],[36,27,2,1],[58,36,2,1],[42,25,1,1],[53,25,1,1],[48,41,1,1],[46,16,1,1],[27,21,1,1],[68,22,1,1],[21,37,1,1],[73,37,1,1],[26,45,1,1],[68,44,1,1],[18,52,1,1],[77,52,1,1],[11,38,1,1],[86,38,1,1],[24,8,1,1],[70,8,1,1],[49,8,2,1]],
+ routes:{A:[["A hall",[[38,52],[16,52],[10,44],[11,31]]],["Connector",[[47,42],[40,33],[36,25],[33,22],[25,22]]],["Lab",[[36,52],[27,46],[23,38],[16,35],[12,31]]]],B:[["B hall",[[58,52],[80,52],[85,44],[84,31]]],["Connector",[[48,42],[56,33],[60,25],[64,22],[71,22]]],["Server room",[[60,52],[69,46],[73,39],[79,35],[83,31]]]],M:[["Reactor",[[48,50],[48,42],[48,36]]]]},
+ smoke:{A:[[16,11],[27,22]],B:[[80,11],[69,22]]},mid:[48,21]},
+{id:"neon",df:1.15,pp:1.2,name:"Neon Row",theme:"city",blurb:"A night market in the rain. Rooftops, a subway and one wide boulevard.",
+ t:[80,24,13,13],ct:[3,22,12,14],A:[17,3,21,15],B:[19,42,21,15],
+ rooms:[[84,6,6,19,"T alley"],[58,4,32,8,"Arcade"],[37,5,22,6,"A main"],[44,13,17,6,"Rooftop"],[52,18,4,3,"Fire stairs"],[60,11,6,8,"Fire escape"],[37,13,8,5,"A side"],[64,26,19,8,"Boulevard"],[43,20,22,19,"Market"],[14,25,30,7,"CT street"],[28,17,6,9,"Stairwell"],[84,36,6,15,"T subway"],[61,47,29,7,"Subway"],[39,49,23,6,"B main"],[52,38,6,8,"Noodle bar"],[39,43,18,5,"B side"],[70,33,6,15,"Laundry"],[5,35,6,15,"B back"],[5,46,15,7,"B back"],[25,31,6,12,"Side alley"],[5,8,6,15,"A back"],[5,5,13,7,"A back"],[64,14,8,13,"Karaoke"]],
+ hi:[[44,13,17,6],[37,13,7,5],[20,4,8,6],[29,49,8,7],[64,14,8,6]],ramp:[[61,13,3,5],[52,19,4,2],[35,13,2,5],[28,5,2,4],[22,10,4,2],[27,51,2,4],[31,47,4,2],[66,20,4,2]],win:[[47,11,6,2],[43,28,1,1],[58,42,2,3]],
+ mark:["tower",51,27,6,5],tall:[[30,6,3,3],[32,13,2,2],[18,12,3,2],[21,45,3,3],[34,44,3,2],[23,53,2,2],[45,23,3,2],[60,34,3,3],[46,34,3,2],[58,21,4,2],[70,28,3,2],[72,6,3,2],[80,8,2,2],[48,7,2,2],[70,49,3,2],[80,50,3,2],[50,51,2,2],[21,27,3,2],[34,28,2,2],[7,14,2,2],[7,40,2,2]],
+ low:[[24,14,2,1],[36,8,1,2],[19,8,1,1],[26,12,1,1],[38,46,1,2],[26,45,1,1],[20,50,2,1],[33,52,1,1],[64,7,1,1],[87,14,1,1],[55,8,1,1],[62,49,1,1],[87,44,1,1],[76,30,1,2],[66,31,1,1],[48,30,1,2],[54,24,1,1],[63,29,1,1],[40,30,1,1],[28,30,1,1],[17,29,1,1],[30,21,1,1],[27,36,1,1],[72,40,1,1],[55,41,1,1],[45,45,1,1],[11,49,1,1],[50,16,1,1],[57,14,1,1],[8,9,1,1]],
+ routes:{A:[["Arcade",[[87,18],[86,8],[66,8],[48,8],[37,8]]],["Rooftop",[[76,29],[68,25],[67,18],[62,15],[52,16],[36,15]]],["Market",[[74,29],[60,27],[53,21],[48,16],[38,15]]]],B:[["Subway",[[87,40],[84,50],[66,50],[48,52],[39,51]]],["Noodle bar",[[74,29],[62,31],[55,37],[52,44],[40,45]]],["Laundry",[[78,30],[73,38],[72,49],[55,52],[39,52]]]],M:[["Boulevard",[[78,29],[68,29],[62,29]]]]},
+ smoke:{A:[[13,8],[31,20]],B:[[15,49],[28,38]]},mid:[41,28]},
+{id:"monsoon",df:.62,pp:1.5,name:"Monsoon",theme:"jungle",blurb:"Flooded temple ruins with caves and high walls. Rewards patience.",
+ t:[3,4,14,11],ct:[66,27,14,12],A:[68,3,21,16],B:[26,42,21,15],
+ rooms:[[16,6,30,6,"A path"],[44,3,11,14,"Shrine"],[54,7,15,6,"A gate"],[10,14,7,8,"Vines"],[10,19,25,7,"T mid"],[34,16,23,21,"Courtyard"],[56,19,15,6,"Waterfall"],[68,18,6,4,"Waterfall"],[4,14,6,30,"B steps"],[4,42,23,7,"Well"],[36,36,6,7,"Drain"],[12,30,15,6,"Caves"],[9,31,4,4,"Caves"],[24,34,6,9,"Caves"],[56,27,19,7,"CT mid"],[66,33,9,13,"Garden"],[46,47,25,6,"River"],[62,42,10,9,"River"],[82,18,6,10,"A back"],[46,36,5,8,"Broken wall"],[44,42,7,3,"Broken wall"],[24,11,6,9,"Overgrown"],[57,12,5,8,"Ledge"]],
+ hi:[[44,3,11,8],[57,12,5,6],[72,4,9,6],[28,49,8,7],[34,16,9,5]],ramp:[[42,6,2,6],[47,11,4,2],[55,8,2,4],[81,5,2,4],[74,10,4,2],[58,18,3,2],[36,51,2,4],[30,47,4,2],[43,17,2,4],[36,21,4,2]],win:[[27,37,1,1],[62,14,6,3],[34,38,2,3]],
+ mark:["statue",46,25,5,5],tall:[[70,13,3,3],[84,12,3,2],[82,4,2,2],[29,43,3,3],[42,52,3,2],[41,43,2,2],[27,8,3,2],[36,8,2,2],[20,21,3,2],[38,31,3,3],[53,20,2,3],[52,32,3,2],[62,29,3,2],[14,45,3,2],[6,24,2,3],[17,31,2,2],[58,49,3,2],[69,38,3,2]],
+ low:[[77,15,2,1],[69,8,1,2],[87,8,1,1],[79,17,1,1],[37,45,1,2],[33,54,2,1],[27,47,1,1],[45,47,1,1],[22,7,1,1],[41,10,1,1],[60,9,1,1],[13,17,1,1],[28,23,1,1],[42,28,1,2],[48,18,2,1],[44,34,2,1],[56,30,1,1],[69,30,1,1],[61,22,1,1],[7,35,1,1],[8,45,1,1],[21,44,1,1],[22,33,1,1],[38,39,1,1],[52,50,1,1],[65,45,1,1],[70,42,1,1],[84,22,1,1],[49,39,1,1],[50,6,1,1]],
+ routes:{A:[["A path",[[20,9],[38,9],[49,13],[58,10],[68,10]]],["Waterfall",[[13,17],[26,22],[40,24],[56,22],[70,20]]],["Shrine",[[20,9],[40,9],[50,6],[58,10],[60,14],[60,20],[70,20]]]],B:[["B steps",[[7,18],[7,38],[10,45],[25,45]]],["Drain",[[13,18],[28,22],[38,28],[39,37],[39,42]]],["Caves",[[7,20],[7,31],[18,33],[26,36],[28,42]]]],M:[["Courtyard",[[13,17],[26,22],[35,24]]]]},
+ smoke:{A:[[84,20],[69,21]],B:[[50,50],[47,43]]},mid:[57,30]},
+{id:"foundry",df:1.1,pp:1.35,name:"Foundry",theme:"factory",blurb:"Two sites, wall to wall, joined by a furnace hall. Rotations are quick.",
+ t:[3,23,12,14],ct:[74,21,13,14],A:[40,3,21,15],B:[41,42,21,15],
+ rooms:[[14,21,15,17,"Yard"],[17,6,7,16,"Pipes"],[23,5,18,7,"A main"],[28,24,41,11,"Furnace hall"],[48,17,6,8,"Ladder"],[30,11,6,14,"Gantry"],[52,34,6,9,"Stairs"],[17,37,7,15,"Scrapyard"],[23,44,19,7,"B main"],[17,51,7,7,"Outside"],[17,54,49,4,"Outside"],[61,46,9,12,"Silo"],[68,21,14,14,"Control"],[60,7,19,7,"A back"],[74,12,7,11,"A back"],[74,34,7,14,"B back"],[69,42,12,7,"B back"],[60,14,6,11,"Vent"],[33,34,6,11,"Conveyor"]],
+ hi:[[30,11,6,8],[45,4,9,6],[43,50,9,6],[60,14,6,7],[17,6,7,6]],ramp:[[31,19,4,3],[33,10,3,1],[54,5,2,4],[47,10,4,2],[52,51,2,4],[46,48,4,2],[61,21,4,2],[60,13,6,1],[18,12,5,2],[24,7,1,4]],win:[[39,18,6,6],[62,35,4,7],[36,13,4,3]],
+ mark:["furnace",46,27,7,5],tall:[[42,13,3,2],[56,13,3,3],[57,6,2,2],[57,44,3,3],[42,45,2,2],[56,53,3,2],[31,7,3,2],[18,25,3,3],[24,32,3,2],[21,16,2,2],[32,31,3,2],[62,27,3,2],[38,26,2,2],[29,46,3,2],[19,43,2,3],[34,55,3,1],[50,55,3,1],[72,24,3,2],[74,30,2,2],[68,9,3,2],[63,51,3,2],[73,44,2,2]],
+ low:[[52,14,2,1],[41,9,1,1],[60,9,1,2],[46,16,1,1],[52,46,1,1],[61,48,1,2],[47,56,1,1],[38,7,1,1],[27,9,1,1],[17,34,1,1],[26,24,1,2],[41,32,2,1],[56,33,1,1],[58,25,1,1],[36,28,1,1],[66,32,1,1],[50,20,1,1],[54,38,1,1],[35,38,1,1],[38,47,1,1],[26,55,1,1],[43,54,1,1],[78,27,1,2],[77,17,1,1],[77,38,1,1],[70,46,1,1],[32,14,1,1],[63,17,1,1]],
+ routes:{A:[["Pipes",[[17,26],[20,17],[21,9],[30,8],[40,8]]],["Ladder",[[24,29],[38,31],[50,26],[50,18]]],["Gantry",[[24,28],[32,26],[33,20],[33,12],[32,9],[40,8]]]],B:[["B main",[[19,34],[20,42],[26,47],[41,47]]],["Conveyor",[[25,30],[35,32],[36,40],[37,47],[41,46]]],["Outside",[[20,45],[20,55],[45,56],[63,56],[65,49],[61,48]]]],M:[["Furnace hall",[[20,29],[28,29],[34,29]]]]},
+ smoke:{A:[[62,10],[62,16]],B:[[70,45],[55,38]]},mid:[62,30]},
+{id:"belvedere",df:.7,pp:1.2,name:"Belvedere",theme:"village",blurb:"A hill town above the vines. Church square, cellars and a brutal B site.",
+ t:[79,42,14,13],ct:[23,4,15,12],A:[54,3,20,16],B:[8,38,21,17],
+ rooms:[[84,14,6,29,"Vineyard"],[73,9,17,7,"A main"],[66,42,14,7,"T street"],[45,25,24,18,"Church square"],[58,18,6,8,"Steps"],[74,21,6,22,"Cellar"],[67,20,13,5,"Cellar"],[68,18,5,4,"Cellar door"],[22,23,24,7,"CT lane"],[22,15,7,9,"CT lane"],[37,5,18,7,"A back"],[40,11,6,14,"Arch"],[35,49,45,6,"Banana wall"],[28,46,8,9,"B main"],[32,35,14,6,"Kitchen"],[28,38,6,5,"Kitchen"],[5,9,19,6,"B back"],[5,9,7,30,"B back"],[15,29,6,10,"Chapel"],[20,27,4,4,"Chapel"],[52,42,6,8,"Bakery"],[45,14,10,5,"Terrace"]],
+ hi:[[45,14,9,5],[63,4,8,6],[16,46,8,7],[67,20,8,5],[32,35,8,6]],ramp:[[54,14,2,5],[46,19,4,2],[45,14,1,5],[61,5,2,4],[65,10,4,2],[14,48,2,4],[18,44,4,2],[75,21,2,4],[69,19,4,1],[40,36,2,4],[31,39,1,3]],win:[[56,19,2,1],[46,30,1,1],[36,41,6,8],[46,19,1,1]],
+ mark:["church",54,30,7,6],tall:[[56,8,3,3],[70,13,3,3],[57,15,2,2],[10,40,3,3],[24,40,3,2],[11,51,2,3],[25,49,2,2],[48,27,3,2],[64,38,3,2],[63,27,3,2],[78,11,3,2],[86,24,2,2],[86,34,2,3],[60,51,3,2],[46,50,2,2],[33,25,3,2],[41,7,2,2],[7,20,2,3],[76,31,2,2],[70,44,2,2]],
+ low:[[62,14,2,1],[73,8,1,1],[55,13,1,1],[66,16,1,1],[14,41,2,1],[20,54,1,1],[28,44,1,1],[9,46,1,2],[50,35,1,2],[47,40,2,1],[65,33,1,2],[57,27,1,1],[84,13,1,1],[88,30,1,1],[74,45,1,1],[72,51,1,1],[53,53,1,1],[39,51,1,1],[32,52,1,1],[40,26,1,1],[27,27,1,1],[25,18,1,1],[48,9,1,1],[42,18,1,1],[9,28,1,1],[10,12,1,1],[18,34,1,1],[60,21,1,1],[54,45,1,1],[43,38,1,1],[77,38,1,1],[48,16,1,1]],
+ routes:{A:[["Vineyard",[[87,38],[87,18],[82,12],[74,12]]],["Steps",[[74,45],[66,41],[62,34],[61,25],[61,18]]],["Cellar",[[78,42],[77,34],[77,24],[70,22],[70,18]]]],B:[["Banana wall",[[78,51],[58,51],[40,52],[29,50]]],["Kitchen",[[70,45],[56,38],[46,36],[36,38],[30,41]]],["Bakery",[[70,45],[56,41],[55,48],[40,52],[29,49]]]],M:[["Church square",[[74,45],[68,42],[64,41]]]]},
+ smoke:{A:[[50,8],[60,20]],B:[[8,34],[18,34]]},mid:[46,28]}];
 const MAP_BY=Object.fromEntries(MAPS.map(m=>[m.id,m]));
 // ---------- what the players know about a map ----------
 const NAV=new Map();
 function nav(id){let N=NAV.get(id);if(N)return N;const m=MAP_BY[id],g=new Uint8Array(MW*MH).fill(1),nm=new Array(MW*MH).fill("");
  const carve=(r,name)=>{for(let y=r[1];y<r[1]+r[3];y++)for(let x=r[0];x<r[0]+r[2];x++)if(x>0&&y>0&&x<MW-1&&y<MH-1){g[y*MW+x]=0;if(name&&!nm[y*MW+x])nm[y*MW+x]=name}};
  carve(m.A,"A site");carve(m.B,"B site");carve(m.t,"T spawn");carve(m.ct,"CT spawn");m.rooms.forEach(r=>carve(r,r[4]));
- const put=(r,v)=>{for(let y=r[1];y<r[1]+r[3];y++)for(let x=r[0];x<r[0]+r[2];x++)if(g[y*MW+x]===0)g[y*MW+x]=v};m.tall.forEach(r=>put(r,2));m.low.forEach(r=>put(r,3));
- N={m,g,nm,fields:new Map()};NAV.set(id,N);
+ const put=(r,v)=>{for(let y=r[1];y<r[1]+r[3];y++)for(let x=r[0];x<r[0]+r[2];x++)if(g[y*MW+x]===0)g[y*MW+x]=v};(m.win||[]).forEach(r=>{for(let y=r[1];y<r[1]+r[3];y++)for(let x=r[0];x<r[0]+r[2];x++)if(g[y*MW+x]===1)g[y*MW+x]=4});m.tall.forEach(r=>put(r,2));m.low.forEach(r=>put(r,3));if(m.mark)put(m.mark.slice(1),5);
+ // heights: 0 ground, 1 raised, .5 ramp. You can drop down anywhere but only walk up a ramp.
+ const ht=new Float32Array(MW*MH),hp=(r,v)=>{for(let y=r[1];y<r[1]+r[3];y++)for(let x=r[0];x<r[0]+r[2];x++)if(g[y*MW+x]!==1)ht[y*MW+x]=v};(m.hi||[]).forEach(r=>hp(r,1));(m.ramp||[]).forEach(r=>hp(r,.5));
+ N={m,g,nm,ht,fields:new Map()};NAV.set(id,N);
  N.solid=(x,y)=>x<0||y<0||x>=MW||y>=MH||g[(y|0)*MW+(x|0)]!==0;
  N.name=(x,y)=>nm[clamp(y|0,0,MH-1)*MW+clamp(x|0,0,MW-1)]||"";
  // sight and bullets: walls and tall crates stop them
- N.ray=(x0,y0,dx,dy,max)=>{let x=x0|0,y=y0|0;const sx=dx>0?1:-1,sy=dy>0?1:-1,tx=dx?Math.abs(1/dx):1e9,ty=dy?Math.abs(1/dy):1e9;let ax=dx?(dx>0?x+1-x0:x0-x)*tx:1e9,ay=dy?(dy>0?y+1-y0:y0-y)*ty:1e9,t=0;for(let n=0;n<140;n++){if(x<0||y<0||x>=MW||y>=MH)return Math.min(t,max);const c=g[y*MW+x];if(c===1||c===2)return Math.min(t,max);if(ax<ay){t=ax;ax+=tx;x+=sx}else{t=ay;ay+=ty;y+=sy}if(t>max)return max}return max};
- N.los=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);return d<.01||N.ray(x0,y0,dx/d,dy/d,d)>=d-.001};
+ N.h=(x,y)=>x<0||y<0||x>=MW||y>=MH?0:ht[(y|0)*MW+(x|0)];
+ // smooth height for drawing people on ramps
+ N.hz=(x,y)=>{const X=x-.5,Y=y-.5,i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j,c=N.h(x,y),q=(a,b)=>{if(a<0||b<0||a>=MW||b>=MH)return c;const t=g[b*MW+a];if(t===1||t===4)return c;const h=ht[b*MW+a];return Math.abs(h-c)>.5?c:h};return lerp(lerp(q(i,j),q(i+1,j),u),lerp(q(i,j+1),q(i+1,j+1),u),v)};
+ N.up=(x0,y0,x1,y1)=>N.h(x1,y1)-N.h(x0,y0)<=.5;
+ // eyes are .95 above your feet, a level is 1. slope = how much the line climbs per tile
+ N.ray=(x0,y0,dx,dy,max,slope=0,eye=.95)=>{const z0=N.h(x0,y0)+eye;let x=x0|0,y=y0|0;const sx=dx>0?1:-1,sy=dy>0?1:-1,tx=dx?Math.abs(1/dx):1e9,ty=dy?Math.abs(1/dy):1e9;let ax=dx?(dx>0?x+1-x0:x0-x)*tx:1e9,ay=dy?(dy>0?y+1-y0:y0-y)*ty:1e9,t=0;for(let n=0;n<220;n++){if(x<0||y<0||x>=MW||y>=MH)return Math.min(t,max);const c=g[y*MW+x];if(c===1||c===2||c===5)return Math.min(t,max);if(ht[y*MW+x]>z0+slope*t+.001)return Math.min(t,max);if(ax<ay){t=ax;ax+=tx;x+=sx}else{t=ay;ay+=ty;y+=sy}if(t>max)return max}return max};
+ N.los=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);return d<.01||N.ray(x0,y0,dx/d,dy/d,d,(N.h(x1,y1)-N.h(x0,y0))/d)>=d-.001};
  // distance to a tile from everywhere (kept, because everyone shares them)
  N.field=(tx,ty)=>{const k=ty*MW+tx;let f=N.fields.get(k);if(f)return f;f=new Int32Array(MW*MH).fill(1e8);if(g[k]!==0)return f;const Q=[];let head=0;f[k]=0;const B=[[k]];
-  for(let c=0;c<B.length;c++){const l=B[c];if(!l)continue;for(let i=0;i<l.length;i++){const n=l[i];if(f[n]!==c)continue;const x=n%MW,y=n/MW|0;for(let j=0;j<8;j++){const ex=NX[j],ey=NY[j],q=n+ey*MW+ex;if(g[q]!==0)continue;if(j>3&&(g[n+ex]!==0||g[n+ey*MW]!==0))continue;const w=c+(j>3?14:10)+N.edge[q];if(w<f[q]){f[q]=w;(B[w]||(B[w]=[])).push(q)}}}B[c]=null}
+  for(let c=0;c<B.length;c++){const l=B[c];if(!l)continue;for(let i=0;i<l.length;i++){const n=l[i];if(f[n]!==c)continue;const x=n%MW,y=n/MW|0;for(let j=0;j<8;j++){const ex=NX[j],ey=NY[j],q=n+ey*MW+ex;if(g[q]!==0)continue;if(j>3&&(g[n+ex]!==0||g[n+ey*MW]!==0||Math.abs(ht[n+ex]-ht[n])>.5||Math.abs(ht[n+ey*MW]-ht[n])>.5||Math.abs(ht[q]-ht[n])>.5))continue;if(ht[n]-ht[q]>.5)continue;const w=c+(j>3?14:10)+N.edge[q];if(w<f[q]){f[q]=w;(B[w]||(B[w]=[])).push(q)}}}B[c]=null}
   if(N.fields.size>900)N.fields.clear();N.fields.set(k,f);return f};
  N.edge=new Uint8Array(MW*MH);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(!g[y*MW+x]){let c=0;for(let j=0;j<8;j++)if(g[(y+NY[j])*MW+x+NX[j]])c++;N.edge[y*MW+x]=c?3:0}
  N.free=(x,y)=>{x=clamp(x|0,1,MW-2);y=clamp(y|0,1,MH-2);if(!g[y*MW+x])return[x,y];for(let r=1;r<9;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(Math.max(Math.abs(i),Math.abs(j))===r){const X=x+i,Y=y+j;if(X>0&&Y>0&&X<MW-1&&Y<MH-1&&!g[Y*MW+X])return[X,Y]}return[x,y]};
  N.dist=(x0,y0,x1,y1)=>{const a=N.free(x0,y0),b=N.free(x1,y1);return N.field(b[0],b[1])[a[1]*MW+a[0]]/10};
+ // is this step allowed? (walls, and no climbing without a ramp)
+ N.step=(x,y,j)=>{const X=x+NX[j],Y=y+NY[j],n=y*MW+x,q=Y*MW+X;if(g[q]!==0)return false;if(ht[q]-ht[n]>.5)return false;if(j>3&&(g[n+NX[j]]!==0||g[n+NY[j]*MW]!==0||Math.abs(ht[n+NX[j]]-ht[n])>.5||Math.abs(ht[n+NY[j]*MW]-ht[n])>.5||Math.abs(ht[q]-ht[n])>.5))return false;return true};
+ N.blk=(x0,y0,x,y)=>N.solid(x,y)||N.h(x,y)-N.h(x0,y0)>.5;
  // can a body walk straight from here to there
- N.walk=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy),n=Math.ceil(d/.3),ox=-dy/(d||1)*.33,oy=dx/(d||1)*.33;for(let i=1;i<=n;i++){const t=i/n,x=x0+dx*t,y=y0+dy*t;if(N.solid(x+ox,y+oy)||N.solid(x-ox,y-oy))return false}return true};
+ N.walk=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy),n=Math.ceil(d/.3),ox=-dy/(d||1)*.33,oy=dx/(d||1)*.33;let ph=N.h(x0,y0);for(let i=1;i<=n;i++){const t=i/n,x=x0+dx*t,y=y0+dy*t;if(N.solid(x+ox,y+oy)||N.solid(x-ox,y-oy))return false;const h=N.h(x,y);if(Math.abs(h-ph)>.5||Math.abs(N.h(x+ox,y+oy)-h)>.5||Math.abs(N.h(x-ox,y-oy)-h)>.5)return false;ph=h}return true};
  // nearby separate standing spots
  N.spread=(x,y,n)=>{const s=N.free(x,y),out=[],seen=new Set([s[1]*MW+s[0]]),q=[s];while(q.length&&out.length<n){const c=q.shift();if(out.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1])>1.3))out.push(c);for(let j=0;j<4;j++){const X=c[0]+NX[j],Y=c[1]+NY[j],k=Y*MW+X;if(!seen.has(k)&&!g[k]){seen.add(k);q.push([X,Y])}}}while(out.length<n)out.push(s);return out};
  const tS=N.free(m.t[0]+m.t[2]/2,m.t[1]+m.t[3]/2),cS=N.free(m.ct[0]+m.ct[2]/2,m.ct[1]+m.ct[3]/2);N.tS=tS;N.cS=cS;
@@ -80,16 +98,16 @@ function nav(id){let N=NAV.get(id);if(N)return N;const m=MAP_BY[id],g=new Uint8A
  N.sites={};for(const s of["A","B"]){const r=m[s],S={r,c:[r[0]+r[2]/2,r[1]+r[3]/2],routes:m.routes[s].map(([n,p])=>({n,p:p.map(q=>N.free(q[0],q[1]))})),smoke:m.smoke[s]};N.sites[s]=S;
   S.doors=S.routes.map(q=>q.p[q.p.length-1]);const cand=[];
   for(let y=Math.max(1,r[1]-3);y<Math.min(MH-1,r[1]+r[3]+3);y++)for(let x=Math.max(1,r[0]-4);x<Math.min(MW-1,r[0]+r[2]+4);x++)if(!g[y*MW+x]&&N.field(cS[0],cS[1])[y*MW+x]<1e8){const dT=N.field(tS[0],tS[1])[y*MW+x];cand.push([x,y,cov(x,y),dT])}
-  const pick=(score,n,gap)=>{const l=cand.map(c=>[c,score(c)]).filter(q=>q[1]>-90).sort((a,b)=>b[1]-a[1]),o=[];for(const[c]of l){if(o.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>gap))o.push([c[0],c[1]]);if(o.length>=n)break}return o};
+  const hb=(x,y)=>N.h(x+.5,y+.5)*1.3;const pick=(score,n,gap)=>{const l=cand.map(c=>[c,score(c)]).filter(q=>q[1]>-90).sort((a,b)=>b[1]-a[1]),o=[];for(const[c]of l){if(o.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>gap))o.push([c[0],c[1]]);if(o.length>=n)break}return o};
   const inR=c=>c[0]>=r[0]&&c[1]>=r[1]&&c[0]<r[0]+r[2]&&c[1]<r[1]+r[3];
   // where the bomb goes: inside, some cover, closer to the middle
-  S.plants=pick(c=>inR(c)?-Math.hypot(c[0]+.5-S.c[0],c[1]+.5-S.c[1])*.6+Math.min(3,c[2])*.9:-99,3,3);S.plant=S.plants[0];
-  S.holds=[];S.doors.forEach((d,i)=>{const v=pick(c=>{const D=Math.hypot(c[0]-d[0],c[1]-d[1]);if(D<5||D>19||!N.los(c[0]+.5,c[1]+.5,d[0]+.5,d[1]+.5))return-99;let e=0;for(let a=0;a<16;a++)e+=N.ray(c[0]+.5,c[1]+.5,Math.cos(a*TAU/16),Math.sin(a*TAU/16),16);return Math.min(4,c[2])*1.6-e*.045-Math.abs(D-10)*.12+(inR(c)?1:0)},4,2.6);v.forEach(q=>S.holds.push({x:q[0]+.5,y:q[1]+.5,look:[d[0]+.5,d[1]+.5],door:i}))});
-  S.post=pick(c=>{const D=Math.hypot(c[0]-S.plant[0],c[1]-S.plant[1]);if(D<4||D>15||!N.los(c[0]+.5,c[1]+.5,S.plant[0]+.5,S.plant[1]+.5))return-99;return Math.min(4,c[2])*1.2-c[3]*.004-Math.abs(D-9)*.1},6,3).map(q=>({x:q[0]+.5,y:q[1]+.5}));
+  const expo=(x,y)=>{let e=0;for(let a=0;a<16;a++)e+=N.ray(x+.5,y+.5,Math.cos(a*TAU/16),Math.sin(a*TAU/16),22);return e/16};S.plants=pick(c=>inR(c)?-Math.hypot(c[0]+.5-S.c[0],c[1]+.5-S.c[1])*.42+Math.min(4,c[2])*.9-expo(c[0],c[1])*.62-S.smoke.filter(q=>N.los(c[0]+.5,c[1]+.5,q[0]+.5,q[1]+.5)).length*1.2:-99,3,3);S.plant=S.plants[0];
+  S.holds=[];S.doors.forEach((d,i)=>{const v=pick(c=>{const D=Math.hypot(c[0]-d[0],c[1]-d[1]);if(D<6||D>24||!N.los(c[0]+.5,c[1]+.5,d[0]+.5,d[1]+.5))return-99;let e=0;for(let a=0;a<16;a++)e+=N.ray(c[0]+.5,c[1]+.5,Math.cos(a*TAU/16),Math.sin(a*TAU/16),16);return hb(c[0],c[1])+Math.min(4,c[2])*1.6-e*.045-Math.abs(D-10)*.12+(inR(c)?1:0)},4,2.6);v.forEach(q=>S.holds.push({x:q[0]+.5,y:q[1]+.5,look:[d[0]+.5,d[1]+.5],door:i}))});
+  S.post=pick(c=>{const D=Math.hypot(c[0]-S.plant[0],c[1]-S.plant[1]);if(D<4||D>18||!N.los(c[0]+.5,c[1]+.5,S.plant[0]+.5,S.plant[1]+.5))return-99;return Math.min(4,c[2])*1.2-c[3]*.004-Math.abs(D-9)*.1},8,3.4).map(q=>({x:q[0]+.5,y:q[1]+.5}));
   // hide just before each door, out of sight of the holders
-  S.stage=S.routes.map((q,i)=>{const d=S.doors[i];let k=q.p.length-2,c=d.slice(),best=null;for(let n=0;n<18;n++){if(k>0&&Math.hypot(c[0]-q.p[k][0],c[1]-q.p[k][1])<2)k--;const f=N.field(q.p[Math.max(0,k)][0],q.p[Math.max(0,k)][1]);let b=null,bv=f[c[1]*MW+c[0]];for(let j=0;j<8;j++){const X=c[0]+NX[j],Y=c[1]+NY[j];if(!g[Y*MW+X]&&f[Y*MW+X]<bv){bv=f[Y*MW+X];b=[X,Y]}}if(!b)break;c=b;if(n>=2){const seen=S.holds.filter(h=>N.los(h.x,h.y,c[0]+.5,c[1]+.5)).length;if(!best||seen<best.s)best={s:seen,c};if(!seen)break}}return best?best.c:d})}
+  S.stage=S.routes.map((q,i)=>{const d=S.doors[i];let k=q.p.length-2,c=d.slice(),best=null;for(let n=0;n<26;n++){if(k>0&&Math.hypot(c[0]-q.p[k][0],c[1]-q.p[k][1])<2)k--;const f=N.field(q.p[Math.max(0,k)][0],q.p[Math.max(0,k)][1]);let b=null,bv=f[c[1]*MW+c[0]];for(let j=0;j<8;j++){const X=c[0]+NX[j],Y=c[1]+NY[j];if(N.step(c[0],c[1],j)&&f[Y*MW+X]<bv){bv=f[Y*MW+X];b=[X,Y]}}if(!b)break;c=b;if(n>=2){const seen=S.holds.filter(h=>N.los(h.x,h.y,c[0]+.5,c[1]+.5)).length;if(!best||seen<best.s)best={s:seen,c};if(!seen)break}}return best?best.c:d})}
  N.mid=N.free(m.mid[0],m.mid[1]);N.midR=m.routes.M[0][1].map(p=>N.free(p[0],p[1]));
- {const e=N.midR[N.midR.length-1],o=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(!g[y*MW+x]){const D=Math.hypot(x-N.mid[0],y-N.mid[1]);if(D>9)continue;const E2=Math.hypot(x-e[0],y-e[1]);if(E2<7||!N.los(x+.5,y+.5,e[0]+.5,e[1]+.5))continue;if(N.dist(x,y,cS[0],cS[1])>N.dist(x,y,tS[0],tS[1])+4)continue;o.push([cov(x,y)*1.2-D*.25-Math.max(0,E2-18)*.3,x,y])}
+ {const e=N.midR[N.midR.length-1],o=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(!g[y*MW+x]){const D=Math.hypot(x-N.mid[0],y-N.mid[1]);if(D>12)continue;const E2=Math.hypot(x-e[0],y-e[1]);if(E2<7||!N.los(x+.5,y+.5,e[0]+.5,e[1]+.5))continue;if(N.dist(x,y,cS[0],cS[1])>N.dist(x,y,tS[0],tS[1])+4)continue;o.push([cov(x,y)*1.2-D*.25-Math.max(0,E2-18)*.3,x,y])}
   o.sort((a,b)=>b[0]-a[0]);N.midH=[];for(const q of o){if(N.midH.every(h=>Math.hypot(h.x-q[1],h.y-q[2])>2.6))N.midH.push({x:q[1]+.5,y:q[2]+.5,look:[e[0]+.5,e[1]+.5]});if(N.midH.length>=4)break}if(!N.midH.length)N.midH.push({x:N.mid[0]+.5,y:N.mid[1]+.5,look:[e[0]+.5,e[1]+.5]})}
  return N}
 const NX=[1,-1,0,0,1,1,-1,-1],NY=[0,0,1,-1,1,-1,1,-1];

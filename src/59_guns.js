@@ -16,10 +16,10 @@ function gunArt(k){let A=GUNART[k];if(A)return A;const d=GUNS[k],W=d.W||96,H=d.H
   scope:(x,y,w,M="k",big=1)=>{r(M,x+3,y+1,w-6,3);r(M,x,y,5,5);r(M,x+w-6*big,y-(big>1?1:0),6*big,big>1?7:5);l("#7fe0ff",x+w-1,y+1,1,3);l("#d8f7ff",x+w-1,y+1,1,1);l("#e0b04a",x+(w>>1)-1,y-1,3,1);r("k",x+6,y+4,2,3);r("k",x+w-9,y+4,2,3)},
   sight:(x,y)=>{r("k",x,y,1,3);l("#ff6a4a",x,y,1,1)},
   sup:(x,y,w,M="k")=>{r(M,x,y,w,5);l("rgba(255,255,255,.18)",x+2,y+1,w-4,1);for(let i=4;i<w-1;i+=6)l("rgba(0,0,0,.35)",x+i,y,1,5)}};
- d.d(P);const c=mkCv(W,H),g=c.getContext("2d"),at=(x,y)=>x<0||y<0||x>=W||y>=H?0:id[y*W+x];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;const p=id[i],T=GM[m[i]],u=at(x,y-1)!==p,dn=at(x,y+1)!==p,d2=at(x,y+2)!==p,rt=at(x+1,y)!==p,lf=at(x-1,y)!==p;let t=u?0:dn?3:d2?2:rt&&!lf?2:1;if(u&&dn)t=1;g.fillStyle=T[t];g.fillRect(x,y,1,1)}
+ d.d(P);const tn=new Uint8Array(W*H);const c=mkCv(W,H),g=c.getContext("2d"),at=(x,y)=>x<0||y<0||x>=W||y>=H?0:id[y*W+x];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;const p=id[i],T=GM[m[i]],u=at(x,y-1)!==p,dn=at(x,y+1)!==p,d2=at(x,y+2)!==p,rt=at(x+1,y)!==p,lf=at(x-1,y)!==p;let t=u?0:dn?3:d2?2:rt&&!lf?2:1;if(u&&dn)t=1;tn[i]=t;g.fillStyle=T[t];g.fillRect(x,y,1,1)}
  for(const[c2,x,y,w,h]of ov){g.fillStyle=c2;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.round(x)+i,Y=Math.round(y)+j;if(at(X,Y))g.fillRect(X,Y,1,1)}}
- outline(c,"#0b0f1a");A={c,W,H,gx:d.g[0],gy:d.g[1],mz:d.m,s:d.s||.25,hand:d.h};return GUNART[k]=A}
+ outline(c,"#0b0f1a");A={c,W,H,gx:d.g[0],gy:d.g[1],mz:d.m,s:d.s||.25,hand:d.h,_m:m,_t:tn,_id:id,_ov:ov};return GUNART[k]=A}
 const SMW=72,SMH=36,PSW=52,PSH=34;
 // g = where the trigger hand is, m = muzzle, h = where the other hand goes, s = size in the world
 const GUNS={
@@ -65,6 +65,10 @@ const GUNS={
  halden:{W:108,H:38,g:[36,21],m:[104,13],h:[68,17],s:.245,d:p=>{p.r("t",28,9,32,10);p.r("t",60,10,18,7);p.rail(30,7,46);p.r("s",78,12,23,3);p.r("k",100,10,5,6);p.grip("k",34,19,10,6);p.mag("t",46,19,9,11,1);p.guard(39,19,7,4);p.q("t",[3,8],[24,9],[28,11],[28,16],[18,18],[14,24],[3,24]);p.l("#665432",8,14,10,1);p.scope(32,0,30);p.vent(63,13,4,4,2,2);p.l("#8f9bb0",40,12,10,2)}},
  // ---- close range ----
  zap:{W:PSW,H:PSH,g:[14,20],m:[37,10],s:.225,d:p=>{p.r("y",8,9,24,9);p.r("k",32,8,5,9);p.grip("k",9,18,13,9);p.guard(18,18,8,5);p.r("k",12,6,14,3);p.l("#7fe0ff",37,9,1,2);p.l("#d8f7ff",36,12,1,2);p.l("#191d27",13,12,12,2);p.l("#fff0a0",11,10,18,1)}},
+ kn_hook:{W:52,H:26,g:[12,12],m:[44,8],s:.22,d:p=>{p.q("c",[17,9],[30,5],[41,6],[47,13],[45,20],[42,20],[42,14],[37,10],[29,12],[18,15]);p.l("#fff",29,6,11,1);p.r("k",15,8,3,8);p.q("k",[5,9],[16,9],[16,15],[5,15]);p.r("k",1,8,5,8);p.cut(3,10,2,4);for(let i=0;i<3;i++)p.l("#5a6476",7+i*3,10,1,4)}},
+ kn_spike:{W:56,H:20,g:[11,11],m:[52,9],s:.22,d:p=>{p.q("c",[18,7],[46,8],[53,10],[46,13],[18,13]);p.l("#fff",19,10,30,1);p.l("#5b6576",22,8,20,1);p.r("s",15,3,3,13);p.r("k",4,7,11,6);p.r("s",2,6,3,8);for(let i=0;i<4;i++)p.l("#5a6476",6+i*2,8,1,4)}},
+ kn_twin:{W:54,H:22,g:[12,11],m:[50,9],s:.22,d:p=>{p.q("c",[20,7],[42,6],[51,11],[42,13],[20,13]);p.l("#fff",22,11,20,1);p.r("s",3,5,17,4);p.r("s",3,11,17,4);p.vent(5,6,4,4,2,2);p.vent(5,12,4,4,2,2);p.r("k",18,6,3,8)}},
+ kn_cleave:{W:54,H:26,g:[11,13],m:[48,9],s:.22,d:p=>{p.q("c",[18,5],[44,5],[50,9],[48,19],[30,19],[22,15],[18,15]);p.l("#fff",24,18,24,1);p.cut(42,8,3,3);p.r("k",15,6,3,10);p.r("W",3,8,12,7);p.l("#d8955a",4,9,10,1);p.l("#f0c53c",6,11,2,2);p.l("#f0c53c",11,11,2,2)}},
  knife:{W:52,H:20,g:[10,11],m:[48,9],s:.22,d:p=>{p.q("c",[18,6],[40,6],[49,11],[40,13],[18,13]);p.l("#fff",19,11,22,1);p.l("#5b6576",20,8,18,1);p.r("k",15,4,3,11);p.r("k",3,6,12,7);for(let i=0;i<4;i++)p.l("#5a6476",5+i*3,7,1,5)}}};
 function gunSpr(k){const A=gunArt(k);if(!A.hi)A.hi=up4(A.c,2);return A.hi}
 // for menus: the model itself, or a white silhouette for small places

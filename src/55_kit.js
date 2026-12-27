@@ -1,5 +1,6 @@
 // ===== Settings and small interface helpers =====
-const CFG=Object.assign({sound:1,vol:60,shake:1,slow:1,gfx:"auto",style:"calls",toWin:10,rt:60,dif:"normal",fog:1,speed:1,names:1,auto:0},(()=>{try{return JSON.parse(localStorage.getItem("clutch.cfg")||"{}")}catch(e){return{}}})());
+const CFG=Object.assign({sound:1,vol:60,shake:1,slow:1,gfx:"auto",style:"calls",toWin:10,rt:80,dif:"normal",fog:1,speed:1,names:1,auto:0},(()=>{try{return JSON.parse(localStorage.getItem("clutch.cfg")||"{}")}catch(e){return{}}})());
+if(!CFG.v4){CFG.v4=1;CFG.rt={45:60,60:80,80:100}[CFG.rt]||80}
 const saveCfg=()=>{try{localStorage.setItem("clutch.cfg",JSON.stringify(CFG))}catch(e){}};let GFXL="sharp";const CFGQ=()=>CFG.gfx==="auto"?GFXL:CFG.gfx;
 const $=q=>document.querySelector(q);
 function el(tag,at,...kids){const[t,...cl]=tag.split(".");const e=document.createElement(t||"div");if(cl.length)e.className=cl.join(" ");if(at!=null&&(typeof at!=="object"||at instanceof Node||Array.isArray(at))){kids.unshift(at);at=null}if(at)for(const k in at){const v=at[k];if(v==null||v===false)continue;if(k==="html")e.innerHTML=v;else if(k.slice(0,2)==="on")e[k]=v;else if(k==="style")e.style.cssText=v;else if(k==="cls")v&&e.classList.add(...String(v).split(" ").filter(Boolean));else if(k in e&&typeof v!=="string")e[k]=v;else e.setAttribute(k,v===true?"":v)}const add=k=>{if(k==null||k===false)return;if(Array.isArray(k))k.forEach(add);else e.append(k instanceof Node?k:String(k))};kids.forEach(add);return e}

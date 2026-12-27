@@ -1,0 +1,2 @@
+const E=require("./load.js")("MAPS,Match,baseWorld,engTeam");const W=E.baseWorld();const M=new E.Match({map:"belvedere",seed:4,teams:[E.engTeam(W[3],"belvedere"),E.engTeam(W[8],"belvedere")]});M.finish();console.log(M.kl.length,M.kl.filter(k=>k.tr).length,M.kl.filter(k=>k.op).length,M.hist.length);
+const g=[];for(let r=1;r<=M.hist.length;r++){const l=M.kl.filter(k=>k.r===r);l.forEach((k,i)=>{const q=l.slice(0,i).find(z=>z.a===k.v);if(q)g.push((k.t-q.t).toFixed(1))})}console.log(g.join(" "));console.log(M.kl.slice(0,9).map(k=>k.t.toFixed(1)).join(" "))

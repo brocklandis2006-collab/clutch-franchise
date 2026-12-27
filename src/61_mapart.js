@@ -1,4 +1,4 @@
-// ===== Map pictures: 1024 x 640 art pixels, drawn once per map =====
+// ===== Map pictures: 1536 x 960 art pixels, drawn once per map =====
 const TH={
  desert:{f:["#c9a26b","#bf9760","#d3ae78"],s:["#b98a52","#ad7f48","#c59860"],w:["#8d5f3a","#7c5231","#9f6e46"],r:"#c48c5a",b:["#a8713f","#8c5a30","#6d4424"],v:"#5a3b25",pat:"sand",crate:["#a8733a","#8a5a2a","#d09a58"],alt:["#5f7a6a","#46604f","#86a592"],deco:"roof",paint:"#8c3f22",glow:0},
  docks:{f:["#7c8794","#747f8c","#858f9c"],s:["#6a7683","#626e7b","#74808d"],w:["#3a4a5e","#334255","#435469"],r:"#6d86a3",b:["#4d6076","#405268","#2e3d50"],v:"#1b2737",pat:"conc",crate:["#c4502e","#9c3a1e","#e87c54"],alt:["#2f7d9c","#205d77","#57a9c8"],deco:"water",paint:"#f2c53d",glow:0},
@@ -13,9 +13,12 @@ const MAPPIC=new Map();
 function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=TH[m.theme],g=N.g,W=MW*16,H=MH*16;c=mkCv(W,H);const x2=c.getContext("2d"),im=x2.createImageData(W,H),D=im.data;const F=T.f.map(hx),S=T.s.map(hx),WL=T.w.map(hx),RM=hx(T.r),BR=T.b.map(hx),VD=hx(T.v);
  const hs=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},solid=(x,y)=>x<0||y<0||x>=MW||y>=MH||g[y*MW+x]===1;
  const far=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(solid(x,y)){let d=9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(!solid(x+i,y+j)&&x+i>0)d=Math.min(d,Math.max(Math.abs(i),Math.abs(j)));far[y*MW+x]=d}
- const inR=(r,x,y)=>x>=r[0]&&y>=r[1]&&x<r[0]+r[2]&&y<r[1]+r[3];
+ const pit=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&g[y*MW+x]===4,HT=(x,y)=>x<0||y<0||x>=MW||y>=MH?0:N.ht[y*MW+x];const PT={desert:['#3fa7a0','#2f8b87','#8fe0d2'],docks:['#1b4468','#163a5a','#4f86ad'],snow:['#5fb4dd','#4a9cc7','#d5f3ff'],city:['#1c2c4c','#16233f','#ff4fa0'],jungle:['#2f7f78','#276a66','#8fd6b8'],factory:['#c8501c','#9c3511','#ffc04a'],village:['#3f7fae','#336a94','#a9d8ee']}[m.theme].map(hx);const inR=(r,x,y)=>x>=r[0]&&y>=r[1]&&x<r[0]+r[2]&&y<r[1]+r[3];
  const put=(X,Y,c,k)=>{const o=(Y*W+X)*4;D[o]=clamp(c[0]*k,0,255);D[o+1]=clamp(c[1]*k,0,255);D[o+2]=clamp(c[2]*k,0,255);D[o+3]=255};
  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const x=X>>4,y=Y>>4,u=X&15,v=Y&15,b=PXB[(Y&3)*4+(X&3)];
+  if(pit(x,y)){// water, ice, lava: you can see and shoot over it, not cross it
+   const tp=!pit(x,y-1),lf=!pit(x-1,y),rt=!pit(x+1,y),bt=!pit(x,y+1);if(tp&&v<9){put(X,Y,v<2?RM:BR[(v>>2)%2],v>6?.6:1);continue}if((lf&&u<2)||(rt&&u>13)||(bt&&v>13)){put(X,Y,RM,(lf&&u===1)||(rt&&u===14)||(bt&&v===14)?.55:.95);continue}
+   const w=Math.sin(Y*.55+Math.sin(X*.09)*2.2+Math.sin(X*.031+Y*.04)*2),q=hs(X>>2,Y>>1);const c=PT[w>.86&&q>.35?2:w>.2?0:1];put(X,Y,c,tp&&v<13?.72:m.theme==="factory"&&q>.8?1.25:1);continue}
   if(!solid(x,y)){const site=inR(m.A,x,y)||inR(m.B,x,y),P=site?S:F,n=hs(X>>1,Y>>1);let c=P[n<.12?1:n>.9?2:0],k=1;
    if(T.pat==="conc"){if(((X)%48)===0||((Y)%48)===0)k=.84;else if((X%48)===1||(Y%48)===1)k=1.06;if(hs(X>>4,Y>>3)>.965&&hs(X,Y)>.4)k*=.9}
    else if(T.pat==="sand"){const w=Math.sin((Y+Math.sin(X*.05)*7)*.42+hs(X>>6,Y>>6)*6);if(w>.93)k=.94;if(n>.985)k=.8;if(site&&((X%32)===0||(Y%32)===0))k=.86}
@@ -25,7 +28,12 @@ function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=T
    else if(T.pat==="plate"){if((X%32)===0||(Y%32)===0)k=.76;else if((X%32)===1||(Y%32)===1)k=1.12;const a=X%32,d=Y%32;if((a===4||a===28)&&(d===4||d===28))k=1.3;if(hs(X>>5,Y>>5)>.8&&(X+Y)%6<1)k*=.9}
    else if(T.pat==="cobble"){const r=Y>>3,ox=X+(r%2)*5;if((Y&7)===0||(ox%10)===0)k=.8;else if((Y&7)===1)k=1.07;k*=.95+hs(ox/10|0,r)*.1}
    // shade next to walls
-   let sh=0;if(solid(x,y-1))sh=Math.max(sh,1-v/9);if(solid(x-1,y))sh=Math.max(sh,(1-u/6)*.75);if(!solid(x,y-1)&&!solid(x-1,y)&&solid(x-1,y-1))sh=Math.max(sh,(1-Math.max(u/6,v/9))*.8);if(sh>0)k*=1-.42*(sh>b*.9?.9:.35)*Math.min(1,sh+.4);put(X,Y,c,k)}
+   let sh=0;if(solid(x,y-1))sh=Math.max(sh,1-v/9);if(solid(x-1,y))sh=Math.max(sh,(1-u/6)*.75);if(!solid(x,y-1)&&!solid(x-1,y)&&solid(x-1,y-1))sh=Math.max(sh,(1-Math.max(u/6,v/9))*.8);if(sh>0)k*=1-.42*(sh>b*.9?.9:.35)*Math.min(1,sh+.4);
+   // raised floors catch the light and end in a small cliff; ramps are steps
+   const h=HT(x,y);if(h===1){k*=1.1;c=[lerp(c[0],255,.08),lerp(c[1],246,.07),lerp(c[2],225,.03)];const lo=(a,b)=>!solid(a,b)&&!pit(a,b)&&HT(a,b)<.5;if(lo(x,y+1)&&v>=6){const vv=v-6,bk=((vv%4)===3||((X+((vv>>2)%2)*4)%8)===0);c=vv===0?RM:bk?BR[2]:BR[0];k=vv===0?1.15:vv>7?.7:.95}else if((lo(x+1,y)&&u>13)||(lo(x-1,y)&&u<2)||(lo(x,y-1)&&v<2)){c=RM;k=u===15||u===0?.7:1.1}}
+   else if(h===.5){const vt=[[0,-1],[0,1],[0,-2],[0,2]].some(([a,b])=>HT(x+a,y+b)===1),hz=[[-1,0],[1,0],[-2,0],[2,0]].some(([a,b])=>HT(x+a,y+b)===1),d=vt&&!(HT(x-1,y)===1||HT(x+1,y)===1)?1:hz?0:1,q=d?Y%6:X%6;k*=q===0?.58:q===1?1.24:q>3?.94:1.06}
+   else if(!solid(x,y-1)&&HT(x,y-1)===1&&v<6)k*=.62+v*.055;else if(!solid(x-1,y)&&HT(x-1,y)===1&&u<4)k*=.74;
+   put(X,Y,c,k)}
   else{const op=!solid(x,y+1),fd=far[y*MW+x];
    if(op&&v>=5){// the wall's front
     const vv=v-5,brk=T.pat==="snow"||T.pat==="asph"||T.pat==="conc"?(X%16===0||vv===5):((vv%4)===3||((X+((vv>>2)%2)*4)%8)===0);let c=brk?BR[2]:hs((X+((vv>>2)%2)*4)>>3,(y*4+(vv>>2)))>.75?BR[1]:BR[0],k=vv===0?1.22:vv>9?.72:1;put(X,Y,c,k)}
@@ -35,7 +43,7 @@ function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=T
     put(X,Y,c,k)}}}
  x2.putImageData(im,0,0);const q=(col,x,y,w=1,h=1)=>{x2.fillStyle=col;x2.fillRect(x,y,w,h)},R=mkRng(m.id.length*77+m.id.charCodeAt(1));
  // things on the roofs
- for(let y=1;y<MH-3;y++)for(let x=1;x<MW-3;x++){let ok=true;for(let j=0;j<2&&ok;j++)for(let i=0;i<2;i++)if(!solid(x+i,y+j)||far[(y+j)*MW+x+i]<1||!solid(x+i,y+j+1)){ok=false;break}if(!ok||R()>.085)continue;const X=x*16+4,Y=y*16+3,f=far[y*MW+x],a=clamp(1.15-f*.17,.35,1);x2.globalAlpha=a;
+ for(let y=1;y<MH-3;y++)for(let x=1;x<MW-3;x++){let ok=true;for(let j=0;j<2&&ok;j++)for(let i=0;i<2;i++)if(!solid(x+i,y+j)||far[(y+j)*MW+x+i]<1||!solid(x+i,y+j+1)){ok=false;break}if(!ok||R()>.03)continue;const X=x*16+4,Y=y*16+3,f=far[y*MW+x],a=clamp(1.15-f*.17,.35,1);x2.globalAlpha=a;
   if(T.deco==="trees"){const r=9+R.i(5);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j)+Math.sin(Math.atan2(j,i)*7+x)*1.4;if(d<r)q(d>r-1.6?"#1c3018":(i+j<-r*.5?(hs(i,j)>.4?"#6fa04a":"#8abb5c"):hs(i+9,j)>.6?"#4a7a36":"#3a6329"),X+12+i,Y+10+j)}}
   else if(T.deco==="snow"){q("#e9f2fa",X,Y+4,22,14);q("#c3d3e4",X,Y+14,22,4);q("#fff",X+2,Y+4,14,3)}
   else if(T.deco==="neon"){const c=R.pick(["#ff4fa0","#1ff0e0","#ffd23f","#8a7bff"]),t=R.i(3);q("#0d0f1c",X-1,Y+3,26,12);x2.globalAlpha=a*.35;q(c,X-3,Y+1,30,16);x2.globalAlpha=a;q("#12142a",X,Y+4,24,10);if(t===0){q(c,X+2,Y+6,3,6);q(c,X+7,Y+6,3,6);q(c,X+12,Y+6,9,2);q(c,X+12,Y+10,6,2)}else if(t===1){q(c,X+3,Y+8,18,2);q(c,X+6,Y+6,2,6);q(c,X+15,Y+6,2,6)}else{for(let i=0;i<4;i++)q(c,X+2+i*6,Y+6,4,6)}}
@@ -54,6 +62,7 @@ function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=T
  m.low.forEach((r,i)=>{const X=r[0]*16,Y=r[1]*16,w=r[2]*16,h=r[3]*16;x2.globalAlpha=.3;q("#000",X+2,Y+h-2,w,4);x2.globalAlpha=1;
   if(r[2]*r[3]===1){const K=i%2?C1:C2;q("#12151f",X+2,Y,12,16);q(K[0],X+3,Y+1,10,14);q(K[2],X+3,Y+1,10,4);q(K[1],X+4,Y+2,8,2);q(K[1],X+11,Y+5,2,10);q(bvShade(K[1],-.2),X+3,Y+8,10,1);q(bvShade(K[1],-.2),X+3,Y+13,10,1);q(K[2],X+5,Y+5,1,9)}
   else{const s=m.theme==="snow"?["#8fa3b8","#b4c6d8","#6a7f96"]:m.theme==="city"?["#54587a","#7a7fa8","#3a3e5c"]:["#a8946a","#c9b588","#7f6d49"];const hor=w>h;q("#12151f",X+1,Y+1,w-2,h-1);const nx=hor?w/8:(w-4)/6,ny=hor?2:h/6;for(let j=0;j<Math.floor(ny);j++)for(let k=0;k<Math.floor(hor?w/8:2);k++){const bx=X+2+k*(hor?8:6)+(hor&&j%2?1:0),by=Y+2+j*(hor?6:5);const bw=Math.min(hor?7:6,X+w-2-bx);if(bw>1){q(s[0],bx,by,bw,5);q(s[1],bx,by,bw,1);q(s[2],bx,by+4,bw,1);q(s[2],bx+bw-1,by,1,5)}}}});
+ dress(x2,N,T,q,R,hs,solid,far);
  MAPPIC.set(id,c);c.lv={1:c};return c}
 const picLv=(c,k)=>c.lv[k]||(c.lv[k]=up4(c,k));
 // a small preview for menus
