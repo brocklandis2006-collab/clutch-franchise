@@ -37,3 +37,6 @@ Build to `dev/clutch.html` with `./build.sh` (syntax check included); copy to `c
 - Fixed on the way: `emit` overwrote a kill's time, so trades, reads and regrouping after a death never worked since v1. Help was blank on phones (`.hs` clash).
 - Tests added: `ops skins locker board replay play pad prob oldsave` (.py), `human human2 pro why2 trade` (.js). `cfuzz.py` takes mode pro. `oldsave.py v1.html v3.html` opens old careers.
 - Measured: attackers win 45 to 57% per map, plants 29 to 68%, 0 to 1% of attackers die to their own bomb. Never tested: real phones, a real controller, sound, how it feels to a person.
+
+## v9.1 (Dec 27): hitboxes when you play yourself
+Bullets used to test only the spot under the feet (0.31 tiles), but the head is drawn 0.9 to 1.4 tiles higher. `humanHit` in `32_human.js` now tests head, body and legs as drawn (sprite units from the feet: hip 6.5, chin 14.8, top 23.2). If `opSpr` or its draw size changes, change these too. `test/hitbox.py` aims the real mouse at every part from 8 sides. Computer players still use the old rule against each other.

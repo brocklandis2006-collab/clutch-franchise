@@ -24,7 +24,17 @@ const INP0=()=>({mx:0,my:0,ang:null,fire:0,scope:0,walk:0,cr:0,rl:0,use:0,slot:0
   I.useH=I.use;if(a.act&&(!I.use||(a.act==="defuse"&&(this.bomb.st!=="planted"||Math.hypot(b.x-a.x,b.y-a.y)>1.9))))a.act=null;if(a.act){this.aim(a,dt);return}
   // the trigger
   if(!I.fire)I.held=0;if(!I.fire||a.cd>0||a.rel>0)return;if(a.knife){a.cd=.5;a.lastShot=this.time;this.emit("slash",{a});for(const q of E){if(q.hp<=0)continue;const d=Math.hypot(q.x-a.x,q.y-a.y);if(d<1.7&&Math.abs(angDiff(a.ang,Math.atan2(q.y-a.y,q.x-a.x)))<.8&&N.los(a.x,a.y,q.x,q.y)){const back=Math.abs(angDiff(q.ang,a.ang))<1.1;this.hurt(q,back?180:55,a,"knife",0);break}}return}
-  if((!w.auto&&I.held)||a.mag[a.cur]<=0)return;I.held=1;const t=this.onLine(a,a.ang),d=t?t.d:12;a.slope=t?(N.h(t.q.x,t.q.y)-N.h(a.x,a.y))/Math.max(1,d):0;const rc=a.rc,sp0=w.sp;const steady=lerp(1.2,.85,clamp(a.e.spr,0,1))*(I.cr?.72:1)*(I.scope?(w.zoom?.55:.8):w.t==="sniper"?6:1);WP[a.cur]=steady===1?w:Object.assign({},w,{sp:w.sp*steady});this.fire(a,a.ang,t&&Math.abs(t.l)<.09?1.6:1.2,0,d);WP[a.cur]=w;a.slope=0};
+  if((!w.auto&&I.held)||a.mag[a.cur]<=0)return;I.held=1;const t=this.onLine(a,a.ang),d=t?t.d:12;a.slope=t?(N.h(t.q.x,t.q.y)-N.h(a.x,a.y))/Math.max(1,d):0;const rc=a.rc,sp0=w.sp;const steady=lerp(1.2,.85,clamp(a.e.spr,0,1))*(I.cr?.72:1)*(I.scope?(w.zoom?.55:.8):w.t==="sniper"?6:1);WP[a.cur]=steady===1?w:Object.assign({},w,{sp:w.sp*steady});I.lucky=I.as&&this.R()<.35?1:0;this.fire(a,a.ang,1.2,0,d);WP[a.cur]=w;a.slope=0};
+ // your bullets test against the drawn figure: head, body and legs, as tall as they look on screen.
+ // Everything is measured from the height of the barrel. U = tiles per sprite unit (feet 0, chin 15, top of the helmet 23)
+ P.humanHit=function(a,ang,wall){const dx=Math.cos(ang),dy=Math.sin(ang),I=a.inp||{},U=I.u||.0625,B=8.6*U,N=this.N;if(wall==null)wall=N.ray(a.x,a.y,dx,dy,75,a.slope||0);let best=null;
+  const box=(cx,cy,hw,y0,y1)=>{let t0=0,t1=1e9;for(const[o,d,lo,hi]of[[a.x,dx,cx-hw,cx+hw],[a.y,dy,cy+y0,cy+y1]]){if(Math.abs(d)<1e-6){if(o<lo||o>hi)return null;continue}let p=(lo-o)/d,q=(hi-o)/d;if(p>q)[p,q]=[q,p];t0=Math.max(t0,p);t1=Math.min(t1,q)}return t0<=t1?[t0,t1]:null};
+  for(const b of this.teams[1-a.s].ag){if(b.hp<=0)continue;const D=Math.hypot(b.x-a.x,b.y-a.y);if(best&&D>best.d+1.5)continue;const c=b.cv||b.act?4*U:0,hTop=B-23.2*U+c,chin=B-14.8*U+c,hip=B-6.5*U+c*.5,feet=B+.6*U;let z=-1;
+   for(const[x,y]of[[b.x,b.y],[b.px??b.x,b.py??b.y]]){const h=box(x,y,4.1*U,hTop,chin),t=box(x,y,5.4*U,chin,hip),l=box(x,y,4.6*U,hip,feet);if(!h&&!t&&!l)continue;let q=t?1:h?2:0;
+    // shooting up or down the screen the line crosses all of him: the crosshair decides
+    if(h&&(t||l)){const cy=I.ay!=null&&Math.abs((I.ax??x)-x)<1.2?I.ay-y:null;q=cy!=null&&cy<=chin&&cy>=hTop-.12?2:1}
+    if(q!==2&&I.as&&Math.abs(-(y-a.y)*dx+(x-a.x)*dy)<.09&&t&&this.R&&I.lucky)q=2;z=Math.max(z,q)}
+   if(z<0)continue;if(D>wall&&!N.los(a.x,a.y,b.x,b.y))continue;if(!best||D<best.d)best={b,d:Math.max(.1,D),z}}return best};
  // who is under the crosshair
  P.onLine=function(a,ang){const dx=Math.cos(ang),dy=Math.sin(ang);let b=null;for(const q of this.teams[1-a.s].ag){if(q.hp<=0||!a.vis[q.id])continue;const rx=q.x-a.x,ry=q.y-a.y,al=rx*dx+ry*dy;if(al<=.2)continue;const l=-ry*dx+rx*dy;if(Math.abs(l)<.75&&(!b||al<b.d))b={q,d:al,l}}return b};
  // thumbs get a little help
