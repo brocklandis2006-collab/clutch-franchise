@@ -77,7 +77,7 @@ class Match{
   this.eqv=[0,0];
   for(const t of this.teams){const T=this.isT(t.s),n=this.N,m=n.m,r=T?m.t:m.ct,c=T?n.tS:n.cS,sp=n.spread(c[0],c[1],5);t.ag.forEach((a,i)=>{const live=a.hp>0&&this.round>1&&!this.isPistol();if(!live){a.prim=null;a.sec=this.pis0(a,T);a.ar=0;a.hel=0;a.kit=0;a.zap=0;a.nd=ND0()}
     if(this.isPistol()){a.money=800;a.prim=null;a.sec=this.pis0(a,T);a.ar=0;a.hel=0;a.kit=0;a.nd=ND0()}
-    a.hp=100;a.x=sp[i][0]+.5;a.y=sp[i][1]+.5;a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.ang=Math.atan2(MH/2-a.y,MW/2-a.x);a.dead=0;a.tgt=null;a.aw.fill(0);a.vis.fill(0);a.cd=0;a.rel=0;a.rc=0;a.fl=0;a.think=R()*.15;a.plan=[];a.pi=0;a.ord=null;a.hunt=null;a.act=null;a.actT=0;a.stuck=0;a.errL=a.errV=0;a.rk=0;a.ra=0;a.trd=0;a.bomb=0;a.holding=null;a.wait=0;a.thr=0;a.lastHit=-9;a.group=null;a.burst=0;a.str=0;a.dmgBy={};a.hurt=0;a.look=null;a.goal=null;a.run=1;a.saw=-9;a.fell=0;a.sv=0;a.toPl=0;a.toDf=0;a.fetch=0;a.rotTo=null;a.stg=null;a.flBy=null;a.seenAt=null;a.lastSafe=null;a.backP=null;a.st.rd++})}
+    a.hp=100;a.x=sp[i][0]+.5;a.y=sp[i][1]+.5;a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.ang=Math.atan2(MH/2-a.y,MW/2-a.x);a.dead=0;a.tgt=null;a.aw.fill(0);a.vis.fill(0);a.cd=0;a.rel=0;a.rc=0;a.fl=0;a.think=R()*.15;a.plan=[];a.pi=0;a.ord=null;a.hunt=null;a.act=null;a.actT=0;a.stuck=0;a.errL=a.errV=0;a.rk=0;a.ra=0;a.trd=0;a.bomb=0;a.holding=null;a.wait=0;a.thr=0;a.lastHit=-9;a.group=null;a.burst=0;a.str=0;a.dmgBy={};a.hurt=0;a.look=null;a.goal=null;a.run=1;a.saw=-9;a.fell=0;a.sv=0;a.flee=0;a.fake=0;a.hid=null;a.flank=0;a.rotAt=0;a.gp=null;a.ppSwap=99;a.toPl=0;a.toDf=0;a.fetch=0;a.rotTo=null;a.stg=null;a.flBy=null;a.seenAt=null;a.lastSafe=null;a.backP=null;a.st.rd++})}
   if(this.isPistol()&&this.round>1)this.lossB=[1,1];
   for(const t of this.teams){const wn=this.ch[t.s].want||{};t.ag.forEach(a=>a.want=wn[a.slot]||null);const R0=this.R;this.R=this.buyR(t.s);this.buy(t.s,this.ch[t.s].buy);this.R=R0;t.ag.forEach(a=>{a.want=null;a.cur=a.prim||a.sec;a.mag={[a.sec]:WP[a.sec].mag};if(a.prim)a.mag[a.prim]=WP[a.prim].mag;this.eqv[t.s]+=this.worth(a)})}
   for(const s of[0,1]){const k=this.ch[s].strat;this.strHist[s][k]=this.strHist[s][k]||{n:0,w:0};this.strHist[s][k].n++}
@@ -134,7 +134,7 @@ class Match{
     if(a.nd.he&&!t.fast&&R()<.5){const h=spots[(i+1)%spots.length];if(h&&Math.hypot(h.x-a.x,h.y-a.y)<20)steps.push({th:"he",x:h.x,y:h.y})}if(a.nd.flash&&fl>0&&i>0){fl--;steps.push({th:"flash",x:D[0]+.5+(S.c[0]-D[0])*.35,y:D[1]+.5+(S.c[1]-D[1])*.35})}}
    if(steps.length<1||i===0)steps.push({wt:(t.fast?.1:1.7-bk*.3)+i*.12});else steps.push({wt:.25+i*.12});
    steps.push({x:D[0]+.5+R.f(-.5,.5),y:D[1]+.5+R.f(-.5,.5),r:1.6,cl:1});
-   const h=spots[(i*2+(j?1:0))%spots.length]||{x:S.c[0],y:S.c[1]};if(a.bomb){steps.push({wt:.8});steps.push({x:S.plant[0]+.5,y:S.plant[1]+.5,r:2.2,cl:1})}else steps.push({x:h.x,y:h.y,r:1,cl:1});steps.push({x:h.x,y:h.y,r:1,hold:1,cl:1});a.plan=steps;a.pi=0;a.wait=0;a.holding=null});
+   let h=spots[(i*2+(j?1:0))%spots.length]||{x:S.c[0],y:S.c[1]};if(a.role==="lurk"&&!a.bomb&&!t.fast&&ord.length>=4&&a.e.sen>R()*1.1){const e=S.smoke[1]||S.smoke[0];h={x:e[0]+.5,y:e[1]+.5}}if(a.bomb){steps.push({wt:.8});steps.push({x:S.plant[0]+.5,y:S.plant[1]+.5,r:2.2,cl:1})}else steps.push({x:h.x,y:h.y,r:1,cl:1});steps.push({x:h.x,y:h.y,r:1,hold:1,cl:1});a.plan=steps;a.pi=0;a.wait=0;a.holding=null});
   this.say("exec",{s:t.s,site:t.site,k:t.k})}
  // ---------- defense ----------
  setCT(s,k){const ag=this.alive(s),N=this.N,R=this.R;this.tac=this.tac||[];const t=this.tac[s]={k,s,ph:"hold",at:this.time,rot:0,bk:(this.teams[s].t.book||{})[k]??50};
@@ -156,55 +156,33 @@ class Match{
   for(const a of L)if(a.hp>0)this.agent(a,dt);this.move(dt);this.nadeStep(dt)}
  // ---------- team brain, attackers ----------
  tacT(s){const t=this.tac[s],ag=this.alive(s),R=this.R;if(!ag.length)return;const al=this.alive(1-s).length,b=this.bomb,left=this.tl;
-  const call=this.call[s];if(call){this.call[s]=null;if(call==="A"||call==="B")this.commit(s,call,0);else if(call==="goA"||call==="goB")this.commit(s,call[2],1);else if(call==="go"&&t.ph==="setup"){t.go=this.time;t.rush=1}else if(call==="slow"){t.slow=1;t.go=Math.max(t.go,this.time+14)}else if(call==="group"){const c=b.by&&b.by.hp>0?b.by:ag[0];const f=this.N.spread(c.x,c.y,5);ag.forEach((a,i)=>{a.plan=[{x:f[i][0]+.5,y:f[i][1]+.5,r:.7,hold:1}];a.pi=0});t.go=this.time+9;t.regr=1}else if(call==="save")t.ph="save"}
-  if(b.st==="planted"){if(t.ph!=="post"){t.ph="post";this.postPlant(s)}return}
+  const call=this.call[s];if(call){this.call[s]=null;if(call==="A"||call==="B")this.commit(s,call,0);else if(call==="goA"||call==="goB")this.commit(s,call[2],1);else if(call==="go"&&t.ph==="setup"){t.go=this.time;t.rush=1}else if(call==="slow"){t.slow=1;t.go=Math.max(t.go,this.time+14)}else if(call==="group"){const c=b.by&&b.by.hp>0?b.by:ag[0];const f=this.N.spread(c.x,c.y,5);ag.forEach((a,i)=>{a.plan=[{x:f[i][0]+.5,y:f[i][1]+.5,r:.7,hold:1}];a.pi=0});t.go=this.time+9;t.regr=1}else if(call==="save")this.startSave(s,1)}
+  if(b.st==="planted"){if(t.ph!=="post"){t.ph="post";this.postPlant(s)}this.postTick(s);return}
   if(b.st==="drop"&&!ag.some(a=>a.fetch)){const n=ag.slice().sort((x,y)=>this.N.dist(x.x,x.y,b.x,b.y)-this.N.dist(y.x,y.y,b.x,b.y))[0];n.fetch=1}
-  if(t.ph==="save"){ag.forEach(a=>{if(!a.sv){a.sv=1;const c=this.N.tS;a.plan=[{x:c[0]+.5,y:c[1]+.5,r:3,hold:1}];a.pi=0}});return}
+  if(t.ph==="save"){this.saveTick(s);return}
   // hopeless late rounds: keep the guns
-  if(left<9&&t.ph!=="go"&&b.st!=="planted"&&ag.length<al&&ag.some(a=>a.prim)){t.ph="save";return}
+  if(left<9&&t.ph!=="go"&&ag.length<al&&this.worthSaving(s)&&!ag.some(a=>a.toPl||a.act)){this.startSave(s);return}
   if(t.ph==="setup"){
    if(t.fake&&this.time>t.fkAt&&!t.fkd){t.fkd=1;ag.filter(a=>a.group&&a.group[0]===t.fake).forEach(a=>{const S=this.N.sites[t.fake],st=[];if(a.nd.smoke)st.push({th:"smoke",x:S.smoke[0][0]+.5,y:S.smoke[0][1]+.5});if(a.nd.flash)st.push({th:"flash",x:S.c[0],y:S.c[1]});if(a.nd.he)st.push({th:"he",x:S.c[0],y:S.c[1]});if(a.nd.decoy)st.push({th:"decoy",x:S.c[0],y:S.c[1]});st.push({noise:1},{wt:4});st.push({x:a.stg.x,y:a.stg.y,r:1,hold:1});a.plan=st;a.pi=0;a.wait=0})}
    const adv=ag.length-al;
+   // a kill opens a hole: go through it. two quick losses: stop, regroup, look elsewhere
+   const lk=this.kills[this.kills.length-1];if(lk&&lk!==t.lk&&this.time-lk.t<2){t.lk=lk;const near=k=>{const S=this.N.sites[k];return Math.min(Math.hypot(lk.x-S.c[0],lk.y-S.c[1]),...S.doors.map(d=>Math.hypot(lk.x-d[0],lk.y-d[1])))};const k=near("A")<near("B")?"A":"B",sm=Math.max(...ag.map(a=>a.e.sen));if(lk.v.s!==s&&near(k)<13&&left>18&&adv>=0&&R()<.2+sm*.4&&!t.fake){if(t.site!==k){this.commit(s,k,adv>0?1:0);this.tac[s].opp=1;this.say("read",{s,site:k});return}t.go=Math.min(t.go,this.time+2.5)}
+     else if(lk.v.s===s&&t.site&&!t.fast&&left>34&&this.siteD(s,t.site)>=1.6&&R()<.3+sm*.45&&!t.sw){const o2=t.site==="A"?"B":"A";this.say("read",{s,site:o2});this.commit(s,o2,0);this.tac[s].sw=1;return}}
    if(!t.site){// default: read the map, then choose
     if(t.rush||this.time>t.go||(adv>0&&this.time>16*this.rt/75)||left<30){const a=this.siteD(s,"A"),bb=this.siteD(s,"B"),h=this.strHist[1-s];let pA=bb-a+R.g()*(1.1-Math.max(...ag.map(q=>q.e.lead))*.7);const near=ag.reduce((q,x)=>q+(this.N.dist(x.x,x.y,...this.N.sites.A.stage[0])<this.N.dist(x.x,x.y,...this.N.sites.B.stage[0])?1:-1),0);pA+=near*.12;this.commit(s,pA>0?"A":"B",t.rush?1:0)}}
    else{const mine=ag.filter(a=>a.group&&a.group[0]===t.site&&a.stg),rdy=mine.filter(a=>Math.hypot(a.x-a.stg.x,a.y-a.stg.y)<3.2).length;const all=rdy>=mine.length;
     if((all&&(this.time>=t.go||(t.conv&&this.time>t.min)))||this.time>t.go+6||left<24||(t.fast&&this.time>=t.go)||(adv>1&&rdy>=2)){
      // too many of them there? go somewhere else, once
-     const o=t.site==="A"?"B":"A";if(!t.sw&&!t.fast&&left>38&&this.siteD(s,t.site)-this.siteD(s,o)>1.6+R()&&Math.max(...ag.map(q=>q.e.lead))>R()){t.sw=1;this.say("read",{s,site:o});this.commit(s,o,0);t.sw=1}else this.execute(t)}}}
+     const o=t.site==="A"?"B":"A";if(!t.sw&&!t.fast&&left>38&&this.siteD(s,t.site)-this.siteD(s,o)>1.6+R()&&Math.max(...ag.map(q=>q.e.lead))>R()){t.sw=1;this.say("read",{s,site:o});this.commit(s,o,0);t.sw=1}else{const S=this.N.sites[t.site],bl=!t.fast&&!t.wtd&&left>30&&mine.length&&mine.every(a=>{const D=S.doors[+a.group[1]];return this.fx.some(f=>(f.t==="smoke"||f.t==="fire")&&f.s!==s&&f.T-f.age>1.5&&Math.hypot(f.x-D[0]-.5,f.y-D[1]-.5)<3.4)});if(bl){t.wtd=1;t.go=this.time+R.f(4,8);t.min=t.go;t.conv=1;t.hold=t.go}else if(!(t.hold>this.time))this.execute(t)}}}}
   else if(t.ph==="go"){const c=b.by;if(c&&c.hp>0){const S=this.N.sites[t.site],inS=this.inSite(c.x,c.y,t.site),clear=!ag.some(a=>a.tgt&&a.hp>0)&&this.time-(t.hot||-9)>.6;if(ag.some(a=>a.tgt))t.hot=this.time;
      const there=ag.filter(a=>a!==c&&Math.hypot(a.x-S.c[0],a.y-S.c[1])<9).length;
      if(!c.act&&!c.toPl&&(clear||left<12||(this.fx.some(f=>f.t==="smoke"&&Math.hypot(f.x-S.plant[0],f.y-S.plant[1])<3)&&there>1))&&(there>0||ag.length===1||left<14)&&this.time-t.goT>1.8){c.toPl=1;const p=S.plants.slice().sort((x,y)=>Math.hypot(x[0]-c.x,x[1]-c.y)-Math.hypot(y[0]-c.x,y[1]-c.y))[left<14?0:R.i(Math.min(2,S.plants.length))];c.plan=[{x:p[0]+.5,y:p[1]+.5,r:.5},{plant:1}];c.pi=0}}
    // the push died: back off and try the other side if there's time
-   if(this.time-t.goT>16&&left>32&&!t.sw&&ag.length>=2&&!ag.some(a=>this.inSite(a.x,a.y,t.site))){t.sw=1;const o=t.site==="A"?"B":"A";this.commit(s,o,0);this.tac[s].sw=1}}}
+   const lost=this.kills.filter(k=>k.v.s===s&&k.t>=t.goT).length,got=this.kills.filter(k=>k.v.s!==s&&k.t>=t.goT).length;if((this.time-t.goT>13||(lost>=2&&!got&&this.time-t.goT>3))&&left>30&&!t.sw&&ag.length>=2&&!ag.some(a=>this.inSite(a.x,a.y,t.site))){t.sw=1;const o=t.site==="A"?"B":"A";this.commit(s,o,0);this.tac[s].sw=1}}}
  inSite(x,y,s){const r=this.N.m[s];return x>=r[0]&&y>=r[1]&&x<=r[0]+r[2]&&y<=r[1]+r[3]}
- postPlant(s){const S=this.N.sites[this.bomb.site],ag=this.alive(s),b=this.bomb;const sp=S.post.filter(p=>this.N.los(p.x,p.y,b.x,b.y));ag.forEach((a,i)=>{const p=(sp.length?sp:S.post).slice().sort((x,y)=>Math.hypot(x.x-a.x,x.y-a.y)-Math.hypot(y.x-a.x,y.y-a.y))[Math.min(i,Math.max(0,(sp.length||S.post.length)-1))]||{x:a.x,y:a.y};const e=S.smoke[i%S.smoke.length];a.plan=[{x:p.x,y:p.y,r:.5,hold:1,look:[e[0]+.5,e[1]+.5],pp:1}];a.pi=0;a.toPl=0;a.holding=null;a.group="P"})}
  // ---------- team brain, defenders ----------
- tacCT(s){const t=this.tac[s],ag=this.alive(s),R=this.R,N=this.N,b=this.bomb;if(!ag.length)return;const call=this.call[s];
-  if(call){this.call[s]=null;t.man=this.time;if(call==="A"||call==="B"){let i=0;ag.forEach(a=>{if(a.group!==call||a.plan.length===0)this.holdAt(a,call,i,0);i++})}else if(call==="spread")this.setCT(s,"std");else if(call==="push"){t.push=this.time;const c=this.intelC(s);ag.forEach((a,i)=>{const p=c||N.midR[N.midR.length-1];const g=N.spread(p.x??p[0],p.y??p[1],5)[i];a.plan=[{x:g[0]+.5,y:g[1]+.5,r:1.2,cl:1,hold:1}];a.pi=0;a.holding=null})}else if(call==="back"){ag.forEach((a,i)=>this.holdAt(a,a.group==="A"||a.group==="B"?a.group:N.dist(a.x,a.y,...N.sites.A.plant)<N.dist(a.x,a.y,...N.sites.B.plant)?"A":"B",i,1))}else if(call==="save")t.ph="save";else if(call==="retake"&&b.st==="planted"){t.ph="retake";t.go=1;this.retake(s,1)}}
-  if(t.ph==="save"){ag.forEach(a=>{if(!a.sv){a.sv=1;const far=[N.cS,N.sites.A.plant,N.sites.B.plant,N.tS].sort((p,q)=>Math.hypot(q[0]-(b.x||0),q[1]-(b.y||0))-Math.hypot(p[0]-(b.x||0),p[1]-(b.y||0)))[0];a.plan=[{x:far[0]+.5,y:far[1]+.5,r:2,hold:1}];a.pi=0;a.holding=null}});return}
-  if(b.st==="planted"){const en=this.alive(1-s).length;
-   if(t.ph!=="retake"){t.ph="retake";t.go=0;t.rt=this.time;const d=Math.min(...ag.map(a=>N.dist(a.x,a.y,b.x,b.y)))/4.4,dt=this.dfT(ag.some(a=>a.kit)?{kit:1}:{});if(!t.noSave&&((ag.length<en-1&&this.score[1-s]<this.toWin-1&&R()<.8)||d+dt>b.tl)){t.ph="save";this.say("save",{s});return}this.retake(s,0)}
-   if(!t.go){const near=ag.filter(a=>N.dist(a.x,a.y,b.x,b.y)<17).length;const need=Math.max(...ag.map(a=>N.dist(a.x,a.y,b.x,b.y)))/4.4;if(near>=ag.length||b.tl<this.dfT({kit:ag.some(a=>a.kit)})+8||this.time-t.rt>9){t.go=1;this.retake(s,1)}}
-   else{const df=ag.find(a=>a.act==="defuse"||a.toDf);const cl=!ag.some(a=>a.tgt);if(!df&&(cl||b.tl<this.dfT({kit:1})+2)){const n=ag.slice().sort((x,y)=>(N.dist(x.x,x.y,b.x,b.y)-(x.kit?7:0))-(N.dist(y.x,y.y,b.x,b.y)-(y.kit?7:0)))[0];if(this.time-t.go2>1.2||b.tl<11){n.toDf=1;n.plan=[{x:b.x,y:b.y,r:.8,cl:1},{defuse:1}];n.pi=0;n.holding=null}}
-    if(!cl)t.go2=this.time;if(ag.length===1&&b.tl<this.dfT(ag[0])-.3&&ag[0].act!=="defuse"&&!t.noSave){t.ph="save"}}return}
-  // two men can't hold five: fall back to the way in and wait for help
-  t.fb=t.fb||{};if(t.k!=="save")for(const k of["A","B"]){if(t.fb[k])continue;const S=N.sites[k];let see=0;this.intel[s].forEach((q,i)=>{if(q&&!q.snd&&this.ag[i].hp>0&&this.time-q.t<2.5&&Math.hypot(q.x-S.c[0],q.y-S.c[1])<13)see++});const my=ag.filter(a=>a.group===k&&Math.hypot(a.x-S.c[0],a.y-S.c[1])<14);if(see>=my.length+1&&see>=2&&my.length<3||(see>=3&&!my.length)){const dn=my.filter(a=>!a.tgt||a.hp<45||a.rel>0);const sen=my.reduce((q,a)=>q+a.e.sen,0)/(my.length||1);if(R()<.35+sen*.5){t.fb[k]=1;dn.forEach((a,i)=>this.fall(a,k,i))}}}
-  // count what's been seen near each site and send help
-  for(const k of["A","B"])if(t.fb&&t.fb[k]&&t.fb[k]!==2){const f=ag.filter(a=>a.fell);if(this.tl<16||(f.length&&f.length>=this.alive(1-s).length+1)){t.fb[k]=2;f.forEach((a,i)=>{a.fell=0;this.holdAt(a,k,i,0)})}}
-  if(t.man&&this.time-t.man<10)return;
-  const c={A:0,B:0};let bs=null;this.intel[s].forEach((q,i)=>{if(!q||this.ag[i].hp<=0||this.time-q.t>5)return;for(const k of["A","B"]){const S=N.sites[k];const d=Math.min(Math.hypot(q.x-S.c[0],q.y-S.c[1]),Math.hypot(q.x-S.doors[0][0],q.y-S.doors[0][1])+2,Math.hypot(q.x-S.doors[1][0],q.y-S.doors[1][1])+2);if(d<12){c[k]+=q.snd?.6:1;if(this.ag[i].bomb&&!q.snd)bs=k}}});
-  if(this.fxNew)for(const k of["A","B"]){const S=N.sites[k];if(this.fx.some(f=>f.t==="smoke"&&f.s!==s&&f.age<4&&Math.hypot(f.x-S.c[0],f.y-S.c[1])<13))c[k]+=.8}
-  const sen=ag.reduce((x,a)=>x+a.e.sen+a.e.team,0)/ag.length/2,en=this.alive(1-s).length;for(const k of["A","B"]){const o=k==="A"?"B":"A";if((bs===k||c[k]>=2-sen*.45+R()*.7)&&c[k]>c[o]+.4&&this.time-t.rot>7){t.rot=this.time;t.rk=k;const mv=ag.filter(a=>a.group==="M"||(a.group===o));const leave=c[k]>=3||bs===k||en<=3?0:1;let kept=0;mv.sort((a,b)=>(a.group==="M"?0:1)-(b.group==="M"?0:1)).forEach((a,i)=>{if(a.group===o&&kept<leave){kept++;return}a.rotW=this.time+R.f(.4,2.2)*(1.3-a.e.sen);a.rotTo=k});this.say("rotate",{s,site:k})}}
-  for(const a of ag)if(a.rotTo&&this.time>a.rotW){const k=a.rotTo;a.rotTo=null;if(t.fb[k])this.fall(a,k,ag.filter(b=>b.fell).length);else this.holdAt(a,k,ag.filter(b=>b.group===k).length,0)}
-  // nothing going on: change the angle now and then
-  if(t.k!=="retake")for(const a of ag)if(a.holding&&!a.tgt&&this.time>a.swap&&!a.plan[a.pi]?.th){const g=a.group;if(g==="A"||g==="B"||g==="M"){a.swap=this.time+R.f(11,22);if(R()<.35+a.aggr*.3)this.holdAt(a,g,a.holding.door||0,0)}}
-  // late and quiet: gather around the bomb site they must hit
-  if(this.tl<22&&!t.late){t.late=1;const m=ag.filter(a=>a.group==="M");m.forEach(a=>{a.rotW=this.time+1;a.rotTo=c.A>=c.B?"A":"B"})}}
  intelC(s){let x=0,y=0,n=0;this.intel[s].forEach((q,i)=>{if(q&&this.ag[i].hp>0&&this.time-q.t<8){x+=q.x;y+=q.y;n++}});return n?{x:x/n,y:y/n}:null}
  dfT(a){return a.kit?4:7}
- retake(s,go){const b=this.bomb,S=this.N.sites[b.site],ag=this.alive(s),R=this.R;const E=[...S.smoke];const fast=b.tl<17;
-  if(!go){ag.forEach((a,i)=>{const e=E.slice().sort((p,q)=>this.N.dist(a.x,a.y,...p)-this.N.dist(a.x,a.y,...q))[0],g=this.N.spread(e[0],e[1],5)[i];a.plan=[{x:g[0]+.5,y:g[1]+.5,r:1.2,hold:1,look:[b.x,b.y]}];a.pi=0;a.holding=null;a.group="R"})}
-  else{const h=S.post.slice().sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y));let fl=0,sm=0;ag.forEach((a,i)=>{const st=[];if(a.nd.flash&&fl<2){fl++;st.push({th:"flash",x:b.x+R.g()*2,y:b.y+R.g()*2})}if(a.nd.smoke&&!sm&&fast){sm=1;st.push({th:"smoke",x:b.x,y:b.y})}st.push({wt:.3+i*.15});const p=h[i%h.length]||b;st.push({x:p.x,y:p.y,r:1.4,cl:1},{x:b.x,y:b.y,r:3,cl:1,hold:1});a.plan=st;a.pi=0;a.wait=0;a.holding=null});this.tac[s].go2=this.time}}
  // ---------- one player ----------
  see(a,b){if(a.fl>.45)return false;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>42)return false;if(d>1.6&&Math.abs(angDiff(a.ang,Math.atan2(dy,dx)))>1.05)return false;if(!this.N.los(a.x,a.y,b.x,b.y)){// shoulders show around a corner
    const nx=-dy/d*.24,ny=dx/d*.24;if(!this.N.los(a.x,a.y,b.x+nx,b.y+ny)&&!this.N.los(a.x,a.y,b.x-nx,b.y-ny))return false}return!this.smoked(a.x,a.y,b.x,b.y)}
@@ -213,7 +191,7 @@ class Match{
  hear(b,r,fz){for(const a of this.teams[1-b.s].ag)if(a.hp>0&&Math.hypot(a.x-b.x,a.y-b.y)<r*(.7+a.e.sen*.5))return this.spot(a,b,fz)}
  agent(a,dt){const R=this.R,E=this.teams[1-a.s].ag;a.cd-=dt;a.fl=Math.max(0,a.fl-dt);a.hurt=Math.max(0,a.hurt-dt);a.rc=Math.max(0,a.rc-dt*(3.4+a.e.spr*2.4)*(a.trig?0:1.6));a.trig=0;if(a.rel>0){a.rel-=dt;if(a.rel<=0)a.mag[a.cur]=WP[a.cur].mag}
   // eyes
-  if((this.tick+a.id)%2===0||this.phase==="post"){const h=dt*2;for(const b of E){const v=b.hp>0&&this.see(a,b);a.vis[b.id]=v?1:0;if(v){const an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x))),d=Math.hypot(b.x-a.x,b.y-a.y);const q=this.intel[a.s][b.id],exp=q&&this.time-q.t<3?.8:1;const rt=(.36-.17*a.e.ref)*(1+an*.75)*exp*(1+Math.max(0,d-14)*.012)*(an<.35&&a.pi>=a.plan.length-1?(a.holding?(this.N.m.df||.74)*(this.tac[a.s]&&this.tac[a.s].k!=='retake'?1:1.25):a.group==='P'?this.N.m.pp||.85:this.isT(a.s)&&this.tac[a.s]&&this.tac[a.s].ph==='setup'&&a.plan[a.pi]&&a.plan[a.pi].hold?.8:1):1)*(a.fl>0?1.6:1)*(a.act?1.8:1)*(this.dif?this.dif[a.s]:1);a.aw[b.id]+=h/rt;if(a.aw[b.id]>=1){this.spot(a,b);b.seen=this.time}}else a.aw[b.id]=Math.max(0,a.aw[b.id]-h*1.4)}}
+  if((this.tick+a.id)%2===0||this.phase==="post"){const h=dt*2;for(const b of E){const v=b.hp>0&&this.see(a,b);a.vis[b.id]=v?1:0;if(v){const an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x))),d=Math.hypot(b.x-a.x,b.y-a.y);const q=this.intel[a.s][b.id],exp=q&&this.time-q.t<3?.8:1;const rt=(.36-.17*a.e.ref)*(1+an*.75)*exp*(1+Math.max(0,d-14)*.012)*(an<.35&&a.pi>=a.plan.length-1?(a.holding?(this.N.m.df||.74)*.85*(this.tac[a.s]&&this.tac[a.s].k!=='retake'?1:1.25):a.group==='P'?this.N.m.pp||1.08:this.isT(a.s)&&this.tac[a.s]&&this.tac[a.s].ph==='setup'&&a.plan[a.pi]&&a.plan[a.pi].hold?.8:1):1)*(a.fl>0?1.6:1)*(a.act?1.8:1)*(this.dif?this.dif[a.s]:1);a.aw[b.id]+=h/rt;if(a.aw[b.id]>=1){this.spot(a,b);b.seen=this.time}}else a.aw[b.id]=Math.max(0,a.aw[b.id]-h*1.4)}}
   // pick a target
   if(this.phase==="live"||this.phase==="post"){let best=null,bs=1e9;for(const b of E)if(b.hp>0&&a.vis[b.id]&&a.aw[b.id]>=1){const d=Math.hypot(b.x-a.x,b.y-a.y),an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x)));let q=d*.5+an*9-(b===a.tgt?5:0)-(b.hp<40?1.5:0);if(b.act)q-=2;if(q<bs){bs=q;best=b}}
    if(best!==a.tgt){if(best){const ac=a.e.aim,w=WP[a.cur],an=Math.abs(angDiff(a.ang,Math.atan2(best.y-a.y,best.x-a.x))),s0=lerp(.13,.05,ac)*(1+an)*(a.holding?.8:1);a.errL=R.g()*s0;a.errV=R.g()*s0*.6;a.rk=0;a.hs=R()<.1+.34*ac&&w.t!=="sniper";a.burst=0}a.tgt=best;a.tT=0}
@@ -229,6 +207,7 @@ class Match{
   const fr=this.fx.find(f=>f.t==="fire"&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+.5);if(fr&&!(a.act==="defuse"&&b.tl<6)){const an=Math.atan2(a.y-fr.y,a.x-fr.x);for(const o of[0,.7,-.7,1.4,-1.4,2.2,-2.2]){const x=fr.x+Math.cos(an+o)*(fr.r+1.4),y=fr.y+Math.sin(an+o)*(fr.r+1.4);if(!N.solid(x,y)&&N.walk(a.x,a.y,x,y)){a.act=null;a.goal=[x,y];a.run=1;a.direct=1;return}}}a.direct=0;
   // planting or defusing: stay on it unless shot at and there's time
   if(a.act){const T=a.act==="plant";if(a.tgt&&!(T?this.tl<4:b.tl<this.dfT(a)-a.actT+1.6)){a.act=null}else{a.goal=null;return}}
+  if(a.flee&&b.st==="planted"){const c=N.free(a.x,a.y),SF=safeField(N,b.x,b.y),nd=SF[c[1]*MW+c[0]]/10/4.1;a.act=null;if(nd<=0){if(!a.tgt){a.goal=null;a.look=[b.x,b.y];if(!this.isT(a.s)||b.tl<3)return}else if(b.tl>1){this.fight(a);return}}else if(!(a.tgt&&b.tl>nd+3.2)){const q=descend(N,SF,a.x,a.y);a.goal=[q[0]+.5,q[1]+.5];a.run=1;a.direct=0;return}}
   if(a.tgt){const zd=Math.hypot(a.tgt.x-a.x,a.tgt.y-a.y);if(a.zap&&zd<2.4&&a.cur!=='zap'){a.cur='zap';a.mag.zap=1;a.cd=.12}else if(a.cur==='zap'&&(zd>3||a.mag.zap<=0)){a.zap=a.mag.zap>0?1:0;a.cur=a.mag[a.prim]>0?a.prim:a.sec;a.rel=0;a.cd=.25}this.fight(a);return}if(a.cur==='zap'){a.zap=a.mag.zap>0?1:0;a.cur=best;a.rel=0}
   // blind: step back out of the open
   if(a.fl>.5){const h=a.backP;if(h&&N.walk(a.x,a.y,h[0],h[1])){a.goal=h;a.run=1;return}a.goal=null;return}
@@ -241,7 +220,7 @@ class Match{
    if(a.hp<35&&a.e.sen>R()*1.2){a.look=a.seenAt;a.goal=a.backP||null;return}if(this.time-a.saw<.9){a.look=a.seenAt;a.goal=null;return}}
   if(a.trd>this.time&&a.trP&&a.hp>25){a.goal=a.trP;a.run=1;a.look=a.trP;if(Math.hypot(a.trP[0]-a.x,a.trP[1]-a.y)<1.5)a.trd=0;return}
   // hear a defuse: go stop it
-  if(b.st==="planted"&&this.isT(a.s)){const d=this.teams[1-a.s].ag.find(q=>q.act==="defuse"&&q.hp>0);if(d&&(d.actT>.5+(1-a.e.sen))){a.goal=N.los(a.x,a.y,b.x,b.y)&&!this.smoked(a.x,a.y,b.x,b.y)?null:[b.x,b.y];a.look=[b.x,b.y];a.run=1;if(!a.goal&&d.actT>1&&this.R()<.2&&a.nd.he)this.toss(a,"he",b.x,b.y);return}}
+  if(b.st==="planted"&&this.isT(a.s)){const d=this.teams[1-a.s].ag.find(q=>q.act==="defuse"&&q.hp>0);if(d&&!a.flee&&(d.actT>.35+(1-a.e.sen)*.6)&&this.dfT(d)-d.actT<b.tl){a.goal=N.los(a.x,a.y,b.x,b.y)&&!this.smoked(a.x,a.y,b.x,b.y)?null:[b.x,b.y];a.look=[b.x,b.y];a.run=1;if(!a.goal&&d.actT>1&&this.R()<.2&&a.nd.he)this.toss(a,"he",b.x,b.y);return}}
   if(!a.thr&&a.cd<=0&&!a.toPl&&!a.toDf&&R()<.03+a.e.util*.035&&this.nadeIdea(a))return;
   // a better gun on the floor
   if(this.drops.length&&!a.toPl&&!a.toDf&&!a.tgt){const v=a.prim?WP[a.prim].price:0;let q=null,bd=4.5;for(const o of this.drops){const w=WP[o.k];if(w.t==="pistol"||w.price<v+1100||(o.k==="longbow"&&a.e.awp<.4))continue;const d=Math.hypot(o.x-a.x,o.y-a.y);if(d<bd&&N.walk(a.x,a.y,o.x,o.y)){bd=d;q=o}}if(q){a.goal=[q.x,q.y];a.run=1;if(bd<.7){this.drops.splice(this.drops.indexOf(q),1);if(a.prim)this.drops.push({k:a.prim,x:a.x,y:a.y+.2,mag:a.mag[a.prim],an:R()*TAU});a.prim=q.k;a.mag[q.k]=q.mag;a.cur=q.k;a.cd=.6;this.emit("grab",{a,k:q.k})}return}}
@@ -268,6 +247,7 @@ class Match{
   // sneak when setting up, sprint when it's on
   if(this.isT(a.s)){if(t.ph==="setup"&&!t.fast&&a.stg&&Math.hypot(a.stg.x-a.x,a.stg.y-a.y)<9)a.run=t.slow?.45:.55;if(t.slow&&t.ph==="setup")a.run=Math.min(a.run,.55)}
   else if(a.holding&&this.time>12&&a.group!=="R"&&!t.rot&&d<9)a.run=.5;
+  if(p.slow){a.run=.5;if(p.lk)a.look=p.lk}
   if(p.cl)this.clearLook(a)}
  // a use for a grenade right now?
  nadeIdea(a){const N=this.N,R=this.R,nd=a.nd;if(!(nd.he||nd.flash||nd.fire||nd.smoke||nd.decoy))return false;const T=this.isT(a.s),t=this.tac[a.s];let q=null,bd=22;this.intel[a.s].forEach((o,i)=>{if(!o||this.ag[i].hp<=0||this.time-o.t>1.8)return;const d=Math.hypot(o.x-a.x,o.y-a.y);if(d>5.5&&d<bd){bd=d;q=o}});
@@ -292,7 +272,7 @@ class Match{
  // ---------- aiming and the trigger ----------
  aim(a,dt){const R=this.R,w=WP[a.cur],t=a.tgt;
   if(a.act){a.actT+=dt;const b=this.bomb;if(a.act==="plant"){if(a.actT>=3){a.act=null;a.toPl=0;a.bomb=0;const st=this.inSite(a.x,a.y,"A")?"A":"B";this.bomb={st:"planted",x:a.x,y:a.y,site:st,tl:this.bt,by:a};a.money=Math.min(16000,a.money+300);a.st.pl++;this.plT=this.time;this.emit("planted",{a,site:st});this.say("plant",{s:a.s,a:a.id,site:st})}return}
-   if(b.st!=="planted"){a.act=null;return}if(a.actT>=this.dfT(a)){a.act=null;b.st="defused";a.st.df++;a.money=Math.min(16000,a.money+300);this.dfBy=a;this.emit("defused",{a});this.endRound(a.s,"defuse",a)}return}
+   if(b.st!=="planted"){a.act=null;return}if(a.fake&&a.actT>.55){a.act=null;a.fake=0;a.toDf=0;const t=this.tac[a.s];t.fkU=this.time+R.f(1.8,3);t.clr=this.time;const g=this.N.sites[b.site].post.slice().sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];if(g){a.plan=[{x:g.x,y:g.y,r:.6,hold:1,look:approach(this.N,g.x,g.y,...this.N.sites[b.site].doors[0].map(v=>v+.5))}];a.pi=0}return}if(a.actT>=this.dfT(a)){a.act=null;b.st="defused";a.st.df++;a.money=Math.min(16000,a.money+300);this.dfBy=a;this.emit("defused",{a});this.endRound(a.s,"defuse",a)}return}
   let want=a.ang;if(t){const dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy)||.1,ac=w.t==="sniper"?a.e.awp:a.e.aim;const pres=1+(this.cl[a.s]?.18*(1-a.e.comp):0)+Math.max(0,-this.mom[a.s])*.14*(1-a.e.comp)-Math.max(0,this.mom[a.s])*.05-(this.boost[a.s]>0?.03:0);
    const base=(w.t==="sniper"?lerp(.026,.0055,ac):lerp(.03,.0095,ac))*pres*(a.fl>0?2.5:1)*(a.hurt>0?1.25-.2*a.e.comp:1),k=Math.exp(-dt*lerp(3.4,8.4,a.e.ref*.4+ac*.6));
    const lat=Math.abs(-dy/d*t.vx+dx/d*t.vy)/d;const s=base+lat*.035*(1.3-ac);a.errL=a.errL*k+R.g()*s*Math.sqrt(1-k*k);a.errV=a.errV*k+R.g()*s*.8*Math.sqrt(1-k*k);want=Math.atan2(dy,dx)+a.errL;
