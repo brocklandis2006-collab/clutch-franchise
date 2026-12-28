@@ -1,7 +1,7 @@
 // ===== Smarter players, third generation: help each other, look where it matters, dodge, and four honest levels =====
 // rt = how fast they react · er = how far their aim wanders · tm = how well they work together · soft = how hard bullets hit you when you play
 // near = how far off your screen they may shoot you from · hs = how often they go for the head
-const LEVEL={easy:{rt:1.45,er:1.4,tm:.35,soft:.5,near:22,hs:.5,turn:.8},normal:{rt:1,er:1,tm:1,soft:.64,near:26,hs:1,turn:1},hard:{rt:.85,er:.88,tm:1.25,soft:.78,near:28,hs:1.15,turn:1.15},elite:{rt:.68,er:.73,tm:1.6,soft:.92,near:31,hs:1.4,turn:1.35}};
+const LEVEL={easy:{rt:1.45,er:1.4,tm:.35,soft:.46,near:22,hs:.5,turn:.8},normal:{rt:1,er:1,tm:1,soft:.54,near:26,hs:1,turn:1},hard:{rt:.85,er:.88,tm:1.25,soft:.78,near:28,hs:1.15,turn:1.15},elite:{rt:.68,er:.73,tm:1.6,soft:.92,near:31,hs:1.4,turn:1.35}};
 {const P=Match.prototype,start=P.start,die=P.die,holdAt=P.holdAt,aim=P.aim,hurt=P.hurt;
  P.level=function(s,k,mix){let L=LEVEL[k]||LEVEL.normal;if(mix!=null){const n=LEVEL.normal,o={};for(const q in L)o[q]=lerp(n[q],L[q],mix);L=o}this.lv=this.lv||[LEVEL.normal,LEVEL.normal];this.lv[s]=L;return L};
  P.start=function(ch){this.lv=this.lv||[LEVEL.normal,LEVEL.normal];start.call(this,ch);for(const a of this.ag){a.wing=0;a.supK=null;a.hitP=null;a.lkT=a.scT=a.wpT=a.dropT=a.wPT=0;a.sc=a.lk=a.wp0=a.wp=null;a.av=null;a.reloc=0;a.hlp=0}this.wingT=0};
