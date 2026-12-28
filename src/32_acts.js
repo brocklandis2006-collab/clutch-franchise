@@ -1,5 +1,5 @@
 // ===== Moving about, using things, gadgets and drones =====
-const ACTT={reinf:3.2,board:1.6,unboard:.9,plant:4,defuse:6,revive:4,burn:1.6,charge:1,trap:1.6,ocam:1.2,slot:2,pulse:.7,jam:1.1,heal:1.4,mitt:1.1,cover:2.1,shield:.8,scan:.8,wire:1.4,armor:2.4};
+const ACTT={reinf:3.2,board:1.6,unboard:.9,plant:3.2,defuse:6,revive:4,burn:1.6,charge:1,trap:1.6,ocam:1.2,slot:2,pulse:.7,jam:1.1,heal:1.4,mitt:1.1,cover:2.1,shield:.8,scan:.8,wire:1.4,armor:2.4};
 {const P=Siege.prototype;
  P.speed=function(a,run){if(a.down)return .7;const b=[0,3.3,3.65,4.05][a.sp]*WP[a.cur].mv;return b*(a.st===2?.24:a.st===1?.55:1)*(run&&!a.ads&&a.st===0?1.38:1)*(1-a.ads*.42)*(a.slow?.5:1)*(a.shd?.72:1)};
  P.stepAg=function(a,dt){const H=this.H,w=WP[a.cur];if(a.cd>0)a.cd-=dt;if(a.fl>0)a.fl-=dt;a.rc=Math.max(0,a.rc-dt*(this.time-a.lastShot>.16?26:3));const rk=1-Math.exp(-dt*(this.time-a.lastShot>.14?9:2.2));a.kp=(a.kp||0)*(1-rk);a.ky=(a.ky||0)*(1-rk);
