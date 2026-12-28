@@ -40,3 +40,12 @@ More plants, bans, operator pools, careers.
 - Fixed: Anvil's cover could shut him or a teammate in (21 of 450 defenders, now 0).
 - Tests: `test/coach.js` (every order and plan), `test/coachui.py vp`, `test/fuzzc.py vp secs seed map`, `test/stuck.js`.
 - Not measured: how much a good coach helps compared with letting them decide.
+
+## v5: maps, operators, guns, new graphics, 2D
+- Maps: `casino`, `lab`, `theater` (6 now). Roofs can have different heights (`topAt`). Tall outdoor props block on every level they reach. A thin prop must cover the middle of its cell, or players walk into the gap and push (theater backdrop).
+- Operators: beacon, quarry, vane / thistle, gale, shutter (22). Engine in `35_more.js`, AI in `44_more.js`. Guns: 35 (`bst`/`gap` = bursts).
+- Graphics (`62_gl.js`, `67_build.js`, `70_view.js`): sun with shadows, one shadow map for the house and one for moving things, 6 moving lights, lamps with real visibility, glow, corner shading, outlines, a look per theme (`TH3`). `CFG.pix` = pixel size.
+- `Pile` must always use a Float32Array. Mixed arrays made every frame 4 times slower.
+- 2D (`71_flat.js`): `CFG.view==="2d"` when playing, `CFG.cview==="2d"` when coaching; `is2()` tells. Same renderer with `cam.mode==="flat"` (`C3.ob` = how much walls lean). `flatCam` follows, `flatAim` turns the mouse into yaw and pitch, `flatMove` turns keys into body directions, `flatFog` darkens what he can't see. No pointer lock in 2D. Trees and lamps are never cut (`pr===2`) and get holes where someone stands (`hl`).
+- Tests: `flat.py` (mouse and keys in 2D), `flat2.py` (pictures), `fuzz.py` with env `VW` (fp/tp/2d) and `MP`, `opwin.js`.
+- Balance: attackers win 50% of 540 rounds. By map (90 each): lodge 46, bank 34, station 52, casino 56, lab 62, theater 44. A good player wins 70/52/38/23% of rounds on easy/normal/hard/elite.
