@@ -201,7 +201,7 @@ class Match{
   // pick a target
   if(this.phase==="post"){a.tgt=null}
   if(this.phase==="live"){let best=null,bs=1e9;for(const b of E)if(b.hp>0&&a.vis[b.id]&&a.aw[b.id]>=1){const d=Math.hypot(b.x-a.x,b.y-a.y),an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x)));let q=d*.5+an*9-(b===a.tgt?5:0)-(b.hp<40?1.5:0);if(b.act)q-=2;if(q<bs){bs=q;best=b}}
-   if(best!==a.tgt){if(best){const ac=a.e.aim,w=WP[a.cur],an=Math.abs(angDiff(a.ang,Math.atan2(best.y-a.y,best.x-a.x))),s0=lerp(.13,.05,ac)*(1+an)*(a.holding?.8:1)*this.lv[a.s].er;a.errL=R.g()*s0;a.errV=R.g()*s0*.6;a.rk=0;a.hs=R()<(.1+.34*ac)*this.lv[a.s].hs&&w.t!=="sniper";a.burst=0}a.tgt=best;a.tT=0}
+   if(best!==a.tgt){if(best){const ac=a.e.aim,w=WP[a.cur],an=Math.abs(angDiff(a.ang,Math.atan2(best.y-a.y,best.x-a.x))),s0=lerp(.13,.05,ac)*(1+an)*(a.holding?.55:1)*this.lv[a.s].er;a.errL=R.g()*s0;a.errV=R.g()*s0*.6;a.rk=0;a.hs=R()<(.1+.34*ac)*this.lv[a.s].hs&&w.t!=="sniper";a.burst=0}a.tgt=best;a.tT=0}
    if(a.tgt){a.tT+=dt;a.saw=this.time;a.seenAt=[a.tgt.x,a.tgt.y]}}
   if((a.think-=dt)<=0){a.think=.1+R()*.03;this.brain(a)}
   this.aim(a,dt)}
@@ -211,7 +211,7 @@ class Match{
   else if(a.cur!=='zap'&&a.rel<=0&&!a.tgt&&a.mag[a.cur]<w.mag*.5&&this.time-a.saw>1.4&&!a.act&&(a.mag[a.cur]<w.mag*.25||!this.intel[a.s].some((q,i)=>q&&!q.snd&&this.ag[i].hp>0&&this.time-q.t<2.5&&Math.hypot(q.x-a.x,q.y-a.y)<11))){a.rel=w.rel;this.emit("reload",{a})}
   if(this.phase==="post"){a.goal=null;a.act=null;return}
   // fire and falling grenades
-  const fr=this.fx.find(f=>f.t==="fire"&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+.5);if(fr&&!(a.act==="defuse"&&b.tl<6)){const an=Math.atan2(a.y-fr.y,a.x-fr.x);for(const o of[0,.7,-.7,1.4,-1.4,2.2,-2.2]){const x=fr.x+Math.cos(an+o)*(fr.r+1.4),y=fr.y+Math.sin(an+o)*(fr.r+1.4);if(!N.solid(x,y)&&N.walk(a.x,a.y,x,y)){a.act=null;a.goal=[x,y];a.run=1;a.direct=1;return}}}a.direct=0;
+  a.fg=0;const fr=this.fx.find(f=>f.t==="fire"&&f.T-f.age>.15&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+.5);if(fr&&!(a.act==="defuse"&&b.tl<6)){const an=Math.atan2(a.y-fr.y,a.x-fr.x);for(const o of[0,.7,-.7,1.4,-1.4,2.2,-2.2]){const x=fr.x+Math.cos(an+o)*(fr.r+1.4),y=fr.y+Math.sin(an+o)*(fr.r+1.4);if(!N.solid(x,y)&&N.walk(a.x,a.y,x,y)){a.act=null;a.goal=[x,y];a.run=1;a.direct=1;a.fg=1;return}}const o=this.outOf(a);if(o){a.act=null;a.goal=o;a.run=1;a.direct=0;a.fg=1;return}}a.direct=0;
   // planting or defusing: stay on it unless shot at and there's time
   if(a.act){const T=a.act==="plant";if(a.tgt&&!(T?this.tl<4:b.tl<this.dfT(a)-a.actT+1.6)){a.act=null}else{a.goal=null;return}}
   if(a.flee&&b.st==="planted"){const c=N.free(a.x,a.y),SF=safeField(N,b.x,b.y),nd=SF[c[1]*MW+c[0]]/10/4.1;a.act=null;if(nd<=0){if(!a.tgt){a.goal=null;a.look=[b.x,b.y];if(!this.isT(a.s)||b.tl<3)return}else if(b.tl>1){this.fight(a);return}}else if(!(a.tgt&&b.tl>nd+3.2)){const q=descend(N,SF,a.x,a.y);a.goal=[q[0]+.5,q[1]+.5];a.run=1;a.direct=0;return}}
@@ -224,7 +224,7 @@ class Match{
   if(a.fetch){if(b.st!=="drop")a.fetch=0;else{a.goal=[b.x,b.y];a.run=1;if(Math.hypot(b.x-a.x,b.y-a.y)<.8){a.fetch=0;this.take(a)}return}}
   if(b.st==="drop"&&this.isT(a.s)&&Math.hypot(b.x-a.x,b.y-a.y)<1)this.take(a);
   // he was just here: hold the angle, or go get him
-  const si=a.seenAt&&this.time-a.saw<2.6;if(si&&!a.toPl){if(a.holding||this.isT(a.s)&&this.tac[a.s].ph==="post"){const p=a.plan[a.pi],d=p&&p.x?Math.hypot(p.x-a.x,p.y-a.y):0;if(d<3.5||this.time-a.saw<.7){a.look=a.seenAt;a.goal=d>.5&&d<3.5?[p.x,p.y]:null;a.run=.5;return}}
+  const si=a.seenAt&&this.time-a.saw<2.6;if(si&&!a.toPl){if(a.holding||this.isT(a.s)&&this.tac[a.s].ph==="post"){const p=a.plan[a.pi],d=p&&p.x?Math.hypot(p.x-a.x,p.y-a.y):0;if(d<3.5||this.time-a.saw<(this.isT(a.s)?.7:1.6)){a.look=a.seenAt;a.goal=d>.5&&d<3.5?[p.x,p.y]:null;a.run=.5;return}}
    else
    {if(a.hp<35&&a.e.sen>R()*1.2){a.look=a.seenAt;a.goal=a.backP||null;return}if(this.time-a.saw<.9){a.look=a.seenAt;a.goal=null;return}}}
   if(a.trd>this.time&&a.trP&&a.hp>25){a.goal=a.trP;a.run=1;a.look=a.trP;if(Math.hypot(a.trP[0]-a.x,a.trP[1]-a.y)<1.5)a.trd=0;return}
@@ -248,7 +248,7 @@ class Match{
   if(p.defuse){if(this.bomb.st==="planted"&&Math.hypot(this.bomb.x-a.x,this.bomb.y-a.y)<1.6){a.act="defuse";a.actT=0;a.toDf=0;this.emit("defuse",{a})}else{a.toDf=0;nx()}return}
   const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<p.r||(p.r>1&&d<p.r+.4)){if(p.hold){a.goal=d>.35&&p.r<1?[p.x,p.y]:null;if(p.pp){// watch the ways in, glance at the bomb
       const S=N.sites[this.bomb.site||"A"];if(!a.lkT||this.time>a.lkT){a.lkT=this.time+1.5+R()*2.5;a.lk=this.eye(a,R()<.4?[this.bomb.x,this.bomb.y]:S.smoke[R.i(S.smoke.length)])}a.look=a.lk}
-     else if(p.look&&d<.8&&p.lc!==a.id&&(p.lc=a.id,N.ray(a.x,a.y,Math.cos(Math.atan2(p.look[1]-a.y,p.look[0]-a.x)),Math.sin(Math.atan2(p.look[1]-a.y,p.look[0]-a.x)),20)<2.2)&&(p.look=this.ahead(a,p.look)||p.look,0));
+     else if(p.look&&d<.8&&p.lc!==a.id&&(p.lc=a.id,p.look=this.eye(a,p.look),0));
      else if(p.cl)this.clearLook(a)||this.scan(a);else if(p.look)a.look=p.look;else this.scan(a);a.lk2=1;
      // a smoke for the door when they come, a peek when bored
      if(a.holding&&!this.isT(a.s)&&!a.thr){const q=this.intel[a.s].filter((o,i)=>o&&this.ag[i].hp>0&&this.time-o.t<2&&Math.hypot(o.x-p.look?.[0],o.y-p.look?.[1])<7);if(q.length>=(2-a.e.util)&&R()<.12){const k=a.nd.fire?"fire":a.nd.he?"he":a.nd.smoke?"smoke":null;if(k&&Math.hypot(p.look[0]-a.x,p.look[1]-a.y)>4)this.toss(a,k,p.look[0]+R.g(),p.look[1]+R.g())}}
@@ -318,7 +318,7 @@ class Match{
  explode(){const b=this.bomb;b.st="blown";this.emit("boom",{x:b.x,y:b.y});for(const a of this.ag)if(a.hp>0){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<BLAST)this.hurtBoom(a,(1-d/BLAST)*240)}if(this.phase==="live")this.endRound(this.ts,"boom")}
  hurtBoom(a,d){a.hp=Math.max(0,a.hp-d);if(a.hp<=0){a.dead=this.time;a.st.d++;a.act=null;a.tgt=null}}
  // ---------- grenades ----------
- toss(a,k,x,y){if(!a.nd[k])return;a.nd[k]--;const d=Math.hypot(x-a.x,y-a.y),m=Math.min(1,25/d);x=a.x+(x-a.x)*m;y=a.y+(y-a.y)*m;const f=this.N.free(x,y);if(this.N.solid(x,y)){x=f[0]+.5;y=f[1]+.5}a.thr=0;a.cd=Math.max(a.cd,.45);this.nades.push({k,a,s:a.s,x0:a.x,y0:a.y,x1:x,y1:y,x:a.x,y:a.y,z:0,t:0,T:.35+d/17});this.emit("toss",{a,k})}
+ toss(a,k,x,y){if(!a.nd[k])return;if(k==="fire"&&!a.human&&this.teams[a.s].ag.some(b=>b.hp>0&&(Math.hypot(b.x-x,b.y-y)<3.6||b!==a&&b.goal&&Math.hypot(b.goal[0]-x,b.goal[1]-y)<2.6&&Math.hypot(b.x-x,b.y-y)<9)))return;a.nd[k]--;const d=Math.hypot(x-a.x,y-a.y),m=Math.min(1,25/d);x=a.x+(x-a.x)*m;y=a.y+(y-a.y)*m;const f=this.N.free(x,y);if(this.N.solid(x,y)){x=f[0]+.5;y=f[1]+.5}a.thr=0;a.cd=Math.max(a.cd,.45);this.nades.push({k,a,s:a.s,x0:a.x,y0:a.y,x1:x,y1:y,x:a.x,y:a.y,z:0,t:0,T:.35+d/17});this.emit("toss",{a,k})}
  nadeStep(dt){const R=this.R;for(const n of this.nades){n.t+=dt;const u=Math.min(1,n.t/n.T);n.x=lerp(n.x0,n.x1,u);n.y=lerp(n.y0,n.y1,u);n.z=Math.sin(u*Math.PI)*Math.min(3,1+n.T);if(u>=1){n.done=1;this.pop(n)}}if(this.nades.length)this.nades=this.nades.filter(n=>!n.done);
   for(const f of this.fx){f.age+=dt;if(f.t==="smoke"){f.r=f.age<.8?f.age/.8*2.7:f.age>f.T-1.2?Math.max(0,(f.T-f.age)/1.2*2.7):2.7}else if(f.t==="decoy"){if(f.age>f.n){f.n=f.age+.35+R()*.7;const w=f.a.prim||"tac";this.emit("fake",{x:f.x,y:f.y,w});const q=this.intel[1-f.s],i=this.teams[f.s].ag[R.i(5)].id;if(this.ag[i].hp>0&&(!q[i]||this.time-q[i].t>3))q[i]={x:f.x,y:f.y,t:this.time,snd:1}}}else if(f.t==="fire"){f.r=Math.min(1.9,f.age*5);for(const a of this.ag)if(a.hp>0&&Math.hypot(a.x-f.x,a.y-f.y)<f.r+.2){a.burn=(a.burn||0)+dt*34;if(a.burn>4){const d=a.burn;a.burn=0;this.hurt(a,d,f.a.s===a.s?null:f.a,"fire")}}if(this.fx.some(q=>q.t==="smoke"&&q.r>1&&Math.hypot(q.x-f.x,q.y-f.y)<2.4))f.age=f.T}}
   if(this.fx.length)this.fx=this.fx.filter(f=>f.age<f.T)}
@@ -330,6 +330,7 @@ class Match{
  move(dt){const N=this.N,L=this.ag;for(const a of L){if(a.hp<=0)continue;let gx=0,gy=0,sp=0;const w=WP[a.cur];
    if(a.goal&&!a.act){const d=Math.hypot(a.goal[0]-a.x,a.goal[1]-a.y);if(d>.12){let tx=a.goal[0],ty=a.goal[1];if(!a.direct&&!(d<3&&N.walk(a.x,a.y,tx,ty))){const c=N.free(tx,ty),f=N.field(c[0],c[1]);if(!a.wp||a.wpk!==c[1]*MW+c[0]||(this.tick+a.id)%5===0||Math.hypot(a.wp[0]-a.x,a.wp[1]-a.y)<.25){let x=a.x|0,y=a.y|0;if(N.g[y*MW+x]){const q=N.free(x,y);x=q[0];y=q[1]}let best=[x+.5,y+.5],first=null;for(let n=0;n<9;n++){let bv=f[y*MW+x],bx=-1,by=0;for(let j=0;j<8;j++){const X=x+NX[j],Y=y+NY[j];if(!N.step(x,y,j))continue;if(f[Y*MW+X]<bv){bv=f[Y*MW+X];bx=X;by=Y}}if(bx<0)break;x=bx;y=by;if(!first)first=[x+.5,y+.5];if(N.walk(a.x,a.y,x+.5,y+.5))best=[x+.5,y+.5];else if(n>1)break}if(Math.hypot(best[0]-a.x,best[1]-a.y)<.3&&first)best=first;a.wp=best;a.wpk=c[1]*MW+c[0]}tx=a.wp[0];ty=a.wp[1]}
      const q=Math.hypot(tx-a.x,ty-a.y)||1;gx=(tx-a.x)/q;gy=(ty-a.y)/q;sp=5*w.spd*(a.run===undefined?1:a.run)*(a.hurt>0?.72:1)*Math.min(1,d/.4+.2)}}
+   if(sp&&this.fx.length&&!a.fg){const s=this.roundFire(a,gx,gy);if(s){gx=s[0];gy=s[1];sp*=s[2]}}
    let slow=1;for(const b of this.teams[a.s].ag)if(b!==a&&(b.hp>0||b===this.me&&b.human&&this._hp>0)){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),me=b.human&&!a.act,w=me?1.5:1.15;if(d<w&&d>.001){gx+=dx/d*(w-d)*(me?1.7:1.1);gy+=dy/d*(w-d)*(me?1.7:1.1);if(sp<1.4&&d<.8||me&&sp<2.4&&d<1.2)sp=me?2.4:1.4}
      // keep a gap to the man in front
      if(sp>1&&d<1.9&&!a.tgt&&!me&&-(dx*gx+dy*gy)/(d||1)>.72&&(b.vx*gx+b.vy*gy)>.5)slow=Math.min(slow,.5+.5*clamp((d-1)/.9,0,1))}sp*=slow;

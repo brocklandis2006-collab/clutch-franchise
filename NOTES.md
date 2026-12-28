@@ -40,3 +40,9 @@ Build to `dev/clutch.html` with `./build.sh` (syntax check included); copy to `c
 
 ## v9.1 (Dec 27): hitboxes when you play yourself
 Bullets used to test only the spot under the feet (0.31 tiles), but the head is drawn 0.9 to 1.4 tiles higher. `humanHit` in `32_human.js` now tests head, body and legs as drawn (sprite units from the feet: hip 6.5, chin 14.8, top 23.2). If `opSpr` or its draw size changes, change these too. `test/hitbox.py` aims the real mouse at every part from 8 sides. Computer players still use the old rule against each other.
+
+## v9.2 (AI and difficulty, sent while v10 was in progress)
+- 33_smart.js: LEVEL (easy/normal/hard/elite: rt react, er aim error, tm teamwork, soft damage to you, near range, hs), help a friend in a fight, wingman for the human, dodge, look at the next corner (`ahead`, `eye`), relocate after a kill, fire avoidance (`burns`, `roundFire`, `outOf`).
+- Fixed: non-lethal hits on the human were undone in the same step (`_hp`); players could die after the round was decided; bots froze in the open (goal with run 0); bots cut ramp corners; look timers survived between rounds; bots walked into fire and threw it on friends.
+- Survivors keep everything; the bots may trade up, the human's gun is never swapped.
+- New tests: bugs.js (silly behaviour), gear.js (saved gear), fire.js, smart.js (new habits vs old), levels.js (coaching difficulty), bal.sh (T win per map).
