@@ -1,0 +1,2 @@
+// new brain against the old one, same players
+const E=require("./lib.js"),N=+process.argv[2]||4;for(const mp of(process.argv[3]||"lodge,bank,station").split(",")){let r=0,w=0,a=0,aw=0;for(let i=0;i<N;i++){const M=new E.Siege({map:mp,seed:i*57+11,teams:[E.mkT("n",72,i),E.mkT("o",72,i+70)],first:i%2,old:1});while(!M.over){const x=E.play(M);r++;if(x.t===0)w++;if(M.hist[M.hist.length-1].s===0)aw++}}console.log(mp.padEnd(8),"rounds",r,"new brain wins",(w/r*100).toFixed(0)+"%")}

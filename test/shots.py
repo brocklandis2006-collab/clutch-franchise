@@ -2,7 +2,7 @@ import sys;sys.dont_write_bytecode=True
 from pw import S
 vp=sys.argv[1];s=S(vp);n='q'+vp+'_'
 def go(side,role='play',op=None):
-    s.ev("([f,r,op])=>{PL.nolk=1;LV.P=null;LV.st=null;if(op)CFG['op'+f]=op;liveStart({role:r,a:3,b:8,dif:'normal',toWin:2,first:f,seed:11});startRound();window.A=LV.M.human}",[side,role,op])
+    s.ev("([f,r,op])=>{PL.nolk=1;LV.P=null;LV.st=null;if(op)CFG['op'+f]=op;CFG.att={tern:{s:'holo',b:'comp',g:'vert',l:'laser'},basalt:{s:'dot'}};liveStart({map:window.MP||'lodge',role:r,a:3,b:8,dif:'normal',toWin:2,first:f,seed:11});startRound();window.A=LV.M.human}",[side,role,op])
 def put(x,y,l,yaw,pit=0): s.ev("([x,y,l,w,p])=>{A.x=A.px=x+13;A.y=A.py=y+13;A.z=A.pz=l*SH;PL.yaw=w;PL.pit=p;A.drv=null}",[x,y,l,yaw,pit])
 s.w(2500);s.sh(n+'menu')
 go(0);s.w(4000);s.sh(n+'drone')

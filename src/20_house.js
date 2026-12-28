@@ -6,7 +6,7 @@ const M_SOFT=1,M_STUD=2,M_BOARD=3,M_HARD=4,M_STEEL=5,M_GLASS=6,M_HATCH=7,M_RAIL=
 // how hard it is to break: a bullet has power 1, a shotgun or a small blast 2, a charge 3, the burner 5
 const TOUGH=[0,1,2,1,99,5,0,3,99];
 class House{
- constructor(m){this.m=m;this.W=m.w;this.H=m.h;this.F=m.fl.length;const{W,H,F}=this;this.nV=(W+1)*H*(F+1);this.nH=W*(H+1)*(F+1);this.E=new Array(this.nV+this.nH).fill(null);this.meta=new Map();this.S=new Array(W*H*(F+1)).fill(null);this.R=new Array(W*H*(F+1)).fill(".");this.stair=new Int8Array(W*H*(F+1)).fill(-1);this.stairs=[];this.props=[];this.pc=new Map();this.dirty=new Set();this.ver=1;this.pv=new Map();this.hatch=[];this.cams=[];this.build()}
+ constructor(m){this.m=m;this.W=m.w;this.H=m.h;this.F=m.fl.length;this.G=m.g||0;this.hw=m.fl[this.G][0].length;this.hh=m.fl[this.G].length;const{W,H,F}=this;this.nV=(W+1)*H*(F+1);this.nH=W*(H+1)*(F+1);this.E=new Array(this.nV+this.nH).fill(null);this.meta=new Map();this.S=new Array(W*H*(F+1)).fill(null);this.R=new Array(W*H*(F+1)).fill(".");this.stair=new Int8Array(W*H*(F+1)).fill(-1);this.stairs=[];this.props=[];this.pc=new Map();this.dirty=new Set();this.ver=1;this.pv=new Map();this.hatch=[];this.cams=[];this.build()}
  cid(l,x,y){return(l*this.H+y)*this.W+x}
  ev(l,x,y){return(l*this.H+y)*(this.W+1)+x}
  eh(l,x,y){return this.nV+(l*(this.H+1)+y)*this.W+x}
@@ -21,7 +21,7 @@ class House{
   const hard=new Set(m.hard||[]),sx=new Set(m.softOut||[]);this.pairs={};
   for(let l=0;l<F;l++){for(let y=0;y<H;y++)for(let x=0;x<=W;x++)this.wallAt(l,this.ev(l,x,y),this.room(l,x-1,y),this.room(l,x,y),hard,fill);for(let y=0;y<=H;y++)for(let x=0;x<W;x++)this.wallAt(l,this.eh(l,x,y),this.room(l,x,y-1),this.room(l,x,y),hard,fill)}
   // floors
-  for(let l=1;l<=F;l++)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(this.room(l-1,x,y)!=="."||this.room(l,x,y)!=="."){this.S[this.cid(l,x,y)]=new Uint8Array(64).fill(M_SOFT)}
+  for(let l=1;l<=F;l++)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(this.room(l-1,x,y)!=="."||this.room(l,x,y)!=="."){this.S[this.cid(l,x,y)]=new Uint8Array(64).fill(l<=this.G&&this.room(l-1,x,y)==="."?M_HARD:M_SOFT)}else if(l===this.G)this.S[this.cid(l,x,y)]=new Uint8Array(64).fill(M_HARD)
   for(const s of m.stairs){const[l,x,y,w,h,d]=s,k=this.stairs.length,X=ox+x,Y=oy+y;this.stairs.push({l,x:X,y:Y,w,h,d});for(let j=0;j<h;j++)for(let i=0;i<w;i++){this.stair[this.cid(l,X+i,Y+j)]=k;this.S[this.cid(l+1,X+i,Y+j)]=null}
    // a rail around the opening upstairs, except where the stairs arrive
    const rail=(e)=>{if(!this.E[e]){fill(e,M_RAIL,0,8);this.meta.set(e,{k:"rail"})}};for(let j=0;j<h;j++){if(d!=="w")rail(this.ev(l+1,X,Y+j));if(d!=="e")rail(this.ev(l+1,X+w,Y+j))}for(let i=0;i<w;i++){if(d!=="n")rail(this.eh(l+1,X+i,Y));if(d!=="s")rail(this.eh(l+1,X+i,Y+h))}}
@@ -32,6 +32,7 @@ class House{
   for(const[l,p,u,w=1]of m.wins)for(const e of this.pick(l,p,u,w)){cut(e,7,18);fill(e,M_GLASS,7,18);this.meta.set(e,Object.assign(this.meta.get(e)||{},{k:"win"}));this.wins.push(e)}
   for(const[l,p,u,w=1]of m.softOut||[])for(const e of this.pick(l,p,u,w)){const a=this.E[e];for(let i=0;i<a.length;i++)if(a[i]===M_HARD)a[i]=i%8===0||i%8===4?M_STUD:M_SOFT;const q=this.meta.get(e);if(q)q.soft=1}
   for(const q of m.props){const[l,k,x,y,w,h,z,o]=q;this.addProp({l,k,x0:ox+x,y0:oy+y,x1:ox+x+w,y1:oy+y+h,z0:l*SH+((o&&o.z0)||0),z1:l*SH+z,o:o||{}})}
+  m.spawns.forEach(s=>(s.sc||[]).forEach(([x,y,w,h])=>this.addProp({l:this.G,k:"screenw",x0:ox+x,y0:oy+y,x1:ox+x+w,y1:oy+y+h,z0:this.G*SH,z1:this.G*SH+3.4,o:{}})));
   this.cams=(m.cams||[]).map(([l,x,y,yaw],i)=>({l,x:ox+x,y:oy+y,z:l*SH+2.7,yaw,hp:1,i}));
   this.sites=m.sites.map(s=>{const cells=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.r.includes(this.room(s.l,x,y)))cells.push([x,y]);return Object.assign({cells},s)});
   this.dirty.clear()}
@@ -44,7 +45,7 @@ class House{
  // ---------- how high the ground is under a pair of feet
  slabAt(l,x,y){const s=this.S[this.cid(l,x|0,y|0)];return s?s[((y%1)*8|0)*8+((x%1)*8|0)]:0}
  rampZ(k,x,y){const s=this.stairs[k],u=s.d==="e"?(x-s.x)/s.w:s.d==="w"?(s.x+s.w-x)/s.w:s.d==="s"?(y-s.y)/s.h:(s.y+s.h-y)/s.h;return(s.l+clamp(u,0,1))*SH}
- gz(x,y,z){const{W,H,F}=this;if(x<0||y<0||x>=W||y>=H)return 0;let g=0;const X=x|0,Y=y|0,L=Math.min(F,Math.floor((z+.45)/SH));for(let l=L;l>=0;l--){const k=this.stair[this.cid(l,X,Y)];if(k>=0){const r=this.rampZ(k,x,y);if(r<=z+.45){g=Math.max(g,r);break}}if(l>0&&this.S[this.cid(l,X,Y)]){let n=0;for(const[i,j]of[[0,0],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]])if(this.slabAt(l,clamp(x+i,0,W-.01),clamp(y+j,0,H-.01)))n+=i?1:2;if(n>=2){g=Math.max(g,l*SH);break}}}
+ gz(x,y,z){const{W,H,F}=this;if(x<0||y<0||x>=W||y>=H)return 0;let g=this.G&&this.room(0,x|0,y|0)==="."?this.G*SH:0;const X=x|0,Y=y|0,L=Math.min(F,Math.floor((z+.45)/SH));for(let l=L;l>=0;l--){const k=this.stair[this.cid(l,X,Y)];if(k>=0){const r=this.rampZ(k,x,y);if(r<=z+.45){g=Math.max(g,r);break}}if(l>0&&this.S[this.cid(l,X,Y)]){let n=0;for(const[i,j]of[[0,0],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]])if(this.slabAt(l,clamp(x+i,0,W-.01),clamp(y+j,0,H-.01)))n+=i?1:2;if(n>=2){g=Math.max(g,l*SH);break}}}
   for(let l=Math.max(0,L-1);l<=L;l++){const p=this.pc.get(this.cid(l,X,Y));if(p)for(const q of p)if(x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1&&q.z1<=z+.45&&q.z1>g)g=q.z1}return g}
  // is there something solid in a box r wide, from z+lo to z+h
  hitBox(x,y,z,r,h,lo=.36){const{W,H,F}=this;if(x-r<.3||y-r<.3||x+r>W-.3||y+r>H-.3)return true;const a=z+lo,b=z+h,x0=x-r,x1=x+r,y0=y-r,y1=y+r;
