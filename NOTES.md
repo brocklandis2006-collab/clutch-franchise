@@ -1,5 +1,5 @@
 # Clutch Franchise: START HERE (v9, Dec 27, 2026)
-Esports management sim, one HTML file. Lives in the **private** repo `brocklandis2006-collab/clutch-franchise`. Nothing is published. Never push it to the hockey repo, and never push hockey files here.
+Esports management sim, one HTML file. Lives in the repo `brocklandis2006-collab/clutch-franchise`; `index.html` sends visitors to the game when GitHub Pages is on. Never push it to the hockey repo, and never push hockey files here.
 **Set up:** clone, run `./build.sh` -> `dev/clutch.html` (not in git). Needs python3 and node; browser tests also need `pip install playwright` with Chromium. Run tests from the repo folder, e.g. `python3 test/quick.py d`.
 
 ## What the user wants
