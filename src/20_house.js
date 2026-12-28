@@ -2,9 +2,9 @@
 // One cell is a metre. A storey is SH high. A wall section is 8 chunks wide and 24 high, a piece of floor is 8 by 8
 const SH=3.25,CK=.125,WR=24;
 // what a chunk is made of. 0 nothing
-const M_SOFT=1,M_STUD=2,M_BOARD=3,M_HARD=4,M_STEEL=5,M_GLASS=6,M_HATCH=7,M_RAIL=8;
+const M_SOFT=1,M_STUD=2,M_BOARD=3,M_HARD=4,M_STEEL=5,M_GLASS=6,M_HATCH=7,M_RAIL=8,M_ARM=9;
 // how hard it is to break: a bullet has power 1, a shotgun or a small blast 2, a charge 3, the burner 5
-const TOUGH=[0,1,2,1,99,5,0,3,99];
+const TOUGH=[0,1,2,1,99,5,0,3,99,2.5];
 class House{
  constructor(m){this.m=m;this.W=m.w;this.H=m.h;this.F=m.fl.length;this.G=m.g||0;this.hw=m.fl[this.G][0].length;this.hh=m.fl[this.G].length;const{W,H,F}=this;this.nV=(W+1)*H*(F+1);this.nH=W*(H+1)*(F+1);this.E=new Array(this.nV+this.nH).fill(null);this.meta=new Map();this.S=new Array(W*H*(F+1)).fill(null);this.R=new Array(W*H*(F+1)).fill(".");this.stair=new Int8Array(W*H*(F+1)).fill(-1);this.stairs=[];this.props=[];this.pc=new Map();this.dirty=new Set();this.ver=1;this.pv=new Map();this.hatch=[];this.cams=[];this.build()}
  cid(l,x,y){return(l*this.H+y)*this.W+x}
@@ -13,6 +13,8 @@ class House{
  // where a wall section is: [level, x, y, 1 if it runs along x]
  epos(e){if(e<this.nV){const w=this.W+1,x=e%w,r=(e/w)|0;return[(r/this.H)|0,x,r%this.H,0]}e-=this.nV;const x=e%this.W,r=(e/this.W)|0;return[(r/(this.H+1))|0,x,r%(this.H+1),1]}
  room(l,x,y){return x<0||y<0||x>=this.W||y>=this.H||l<0||l>this.F?".":this.R[this.cid(l,x,y)]}
+ // how many storeys stand on this spot: the level of its roof. A lower part of the house has its own
+ topAt(x,y){const T=this._top||(this._top=new Map()),k=y*this.W+x;let t=T.get(k);if(t==null){t=0;for(let l=this.F-1;l>=0;l--)if(this.room(l,x,y)!=="."){t=l+1;break}T.set(k,t)}return t}
  inside(l,x,y){return this.room(l,x|0,y|0)!=="."}
  build(){const m=this.m,{W,H,F}=this,[ox,oy]=m.at,fill=(e,v,r0=0,r1=WR)=>{const a=this.E[e]||(this.E[e]=new Uint8Array(8*WR));for(let r=r0;r<r1;r++)for(let c=0;c<8;c++)a[r*8+c]=v;return a};
   m.fl.forEach((rows,l)=>rows.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]!==".")this.R[this.cid(l,ox+i,oy+j)]=s[i]}));
@@ -32,7 +34,7 @@ class House{
   for(const[l,p,u,w=1]of m.wins)for(const e of this.pick(l,p,u,w)){cut(e,7,18);fill(e,M_GLASS,7,18);this.meta.set(e,Object.assign(this.meta.get(e)||{},{k:"win"}));this.wins.push(e)}
   for(const[l,p,u,w=1]of m.softOut||[])for(const e of this.pick(l,p,u,w)){const a=this.E[e];for(let i=0;i<a.length;i++)if(a[i]===M_HARD)a[i]=i%8===0||i%8===4?M_STUD:M_SOFT;const q=this.meta.get(e);if(q)q.soft=1}
   for(const q of m.props){const[l,k,x,y,w,h,z,o]=q;this.addProp({l,k,x0:ox+x,y0:oy+y,x1:ox+x+w,y1:oy+y+h,z0:l*SH+((o&&o.z0)||0),z1:l*SH+z,o:o||{}})}
-  m.spawns.forEach(s=>(s.sc||[]).forEach(([x,y,w,h])=>this.addProp({l:this.G,k:"screenw",x0:ox+x,y0:oy+y,x1:ox+x+w,y1:oy+y+h,z0:this.G*SH,z1:this.G*SH+3.4,o:{}})));
+  m.spawns.forEach(s=>(s.sc||[]).forEach(([x,y,w,h])=>this.addProp({l:this.G,k:"screenw",x0:ox+x,y0:oy+y,x1:ox+x+w,y1:oy+y+h,z0:this.G*SH,z1:this.G*SH+(m.scz||3.4),o:{}})));
   this.cams=(m.cams||[]).map(([l,x,y,yaw],i)=>({l,x:ox+x,y:oy+y,z:l*SH+2.7,yaw,hp:1,i}));
   this.sites=m.sites.map(s=>{const cells=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.r.includes(this.room(s.l,x,y)))cells.push([x,y]);return Object.assign({cells},s)});
   this.dirty.clear()}
@@ -40,7 +42,7 @@ class House{
  // sections of the wall two rooms share. u: 0 to 1 along it, or [side, 0 to 1] when the house has several faces there
  pick(l,p,u,w){let L=this.pairs[l+[...p].sort().join("")];if(!L)throw new Error("no wall "+l+p);if(Array.isArray(u)){const s=u[0];u=u[1];L=L.filter(e=>{const[,x,y,h]=this.epos(e),q=h?(this.room(l,x,y)==="."?"s":"n"):(this.room(l,x,y)==="."?"e":"w");return q===s})}
   if(!L.length)throw new Error("no wall there "+l+p+u);const i=clamp(Math.round(u*(L.length-1)-(w-1)/2),0,L.length-w);return L.slice(i,i+w)}
- addProp(p){this.props.push(p);for(let y=Math.floor(p.y0+.01);y<=Math.floor(p.y1-.01);y++)for(let x=Math.floor(p.x0+.01);x<=Math.floor(p.x1-.01);x++){const c=this.cid(p.l,x,y);if(!this.pc.has(c))this.pc.set(c,[]);this.pc.get(c).push(p)}this.ver++;this.pv.clear();return p}
+ addProp(p){this.props.push(p);for(let y=Math.floor(p.y0+.01);y<=Math.floor(p.y1-.01);y++)for(let x=Math.floor(p.x0+.01);x<=Math.floor(p.x1-.01);x++){if(x<0||y<0||x>=this.W||y>=this.H)continue;for(let l=p.l;l<=this.F&&(l===p.l||p.z1>l*SH+.1&&this.room(this.G,x,y)===".");l++){const c=this.cid(l,x,y);if(!this.pc.has(c))this.pc.set(c,[]);this.pc.get(c).push(p)}}this.ver++;this.pv.clear();return p}
  delProp(p){const i=this.props.indexOf(p);if(i<0)return;this.props.splice(i,1);for(const l of this.pc.values()){const j=l.indexOf(p);if(j>=0)l.splice(j,1)}this.ver++;this.pv.clear()}
  // ---------- how high the ground is under a pair of feet
  slabAt(l,x,y){const s=this.S[this.cid(l,x|0,y|0)];return s?s[((y%1)*8|0)*8+((x%1)*8|0)]:0}
@@ -84,7 +86,7 @@ class House{
  // one chunk, where a bullet went through
  chip(h){if(h.k==="wall"){const a=this.E[h.e];if(!a||!a[h.i])return[];const m=a[h.i];if(m===M_GLASS)return this.shatter(h.e);if(TOUGH[m]>2)return[];a[h.i]=0;const o=[this.cpos(h.e,h.i,m)];this.loose(h.e,o);this.mark("e"+h.e);return o}if(h.k==="slab"&&h.c!=null){const s=this.S[h.c];if(!s||TOUGH[s[h.i]]>2)return[];const m=s[h.i];s[h.i]=0;this.mark("s"+h.c);return[[h.c%this.W+((h.i&7)+.5)/8,((h.c/this.W)|0)%this.H+((h.i>>3)+.5)/8,h.l*SH-.1,m]]}return[]}
  shatter(e){const a=this.E[e],o=[];for(let i=0;i<a.length;i++)if(a[i]===M_GLASS){a[i]=0;if(i%5===0)o.push(this.cpos(e,i,M_GLASS))}this.mark("e"+e);return o}
- unboard(e){const a=this.E[e],o=[];if(!a)return o;for(let i=0;i<a.length;i++)if(a[i]===M_BOARD||a[i]===M_GLASS){if(i%3===0)o.push(this.cpos(e,i,a[i]));a[i]=0}this.mark("e"+e);return o}
+ unboard(e){const a=this.E[e],o=[];if(!a)return o;for(let i=0;i<a.length;i++)if(a[i]===M_BOARD||a[i]===M_GLASS||a[i]===M_ARM){if(i%3===0)o.push(this.cpos(e,i,a[i]));a[i]=0}this.mark("e"+e);return o}
  // pieces that hang in the air come down
  loose(e,out){const a=this.E[e],s=this._s||(this._s=new Uint8Array(192)),q=[];s.fill(0);for(let r=0;r<WR;r++)for(let c=0;c<8;c++)if((r===0||r===WR-1||c===0||c===7)&&a[r*8+c]&&a[r*8+c]!==M_GLASS){s[r*8+c]=1;q.push(r*8+c)}while(q.length){const i=q.pop(),c=i&7,r=i>>3;for(const[C,R]of[[c+1,r],[c-1,r],[c,r+1],[c,r-1]]){if(C<0||C>7||R<0||R>=WR)continue;const j=R*8+C;if(a[j]&&!s[j]){s[j]=1;q.push(j)}}}for(let i=0;i<192;i++)if(a[i]&&!s[i]){out.push(this.cpos(e,i,a[i]));a[i]=0}}
  popHatch(c,out){const h=this.hatch.find(h=>h.c.includes(c));if(!h||h.st===2)return;h.st=2;for(const q of h.c){const s=this.S[q],X=q%this.W,Y=((q/this.W)|0)%this.H;for(let i=0;i<64;i++){if(s[i]&&i%3===0)out.push([X+((i&7)+.5)/8,Y+((i>>3)+.5)/8,h.l*SH-.1,M_HATCH]);s[i]=0}this.mark("s"+q)}}
@@ -93,14 +95,14 @@ class House{
  // ---------- fixing things up
  canReinf(e){const a=this.E[e],m=this.meta.get(e);if(!a||!m||!m.soft||m.k!=="wall"||m.rf)return false;let n=0;for(let i=0;i<192;i++)if(a[i])n++;return n>120}
  reinf(e){const a=this.E[e];if(!a)return;for(let i=0;i<192;i++)a[i]=M_STEEL;this.meta.get(e).rf=1;this.mark("e"+e)}
- canBoard(e){const m=this.meta.get(e),a=this.E[e];if(!m||(m.k!=="door"&&m.k!=="win"))return false;const r=m.k==="door"?[0,17]:[7,18];let n=0;for(let i=r[0]*8;i<r[1]*8;i++)if(a[i]===M_BOARD)n++;return n<8}
+ canBoard(e){const m=this.meta.get(e),a=this.E[e];if(!m||(m.k!=="door"&&m.k!=="win"))return false;const r=m.k==="door"?[0,17]:[7,18];let n=0;for(let i=r[0]*8;i<r[1]*8;i++)if(a[i]===M_BOARD||a[i]===M_ARM)n++;return n<8}
  board(e){const m=this.meta.get(e),a=this.E[e],r=m.k==="door"?[0,17]:[7,18];for(let i=r[0]*8;i<r[1]*8;i++)if(!a[i]||a[i]===M_GLASS)a[i]=M_BOARD;m.bd=1;this.mark("e"+e)}
  reinfHatch(h){if(h.st)return;h.st=1;for(const q of h.c){this.S[q].fill(M_STEEL);this.mark("s"+q)}}
  // ---------- which way can a person get through this wall section
  // k: "w" upright, "c" crouched, "v" over a sill, null no way. m: where the gap is, brk: boards or glass in it
  pass(e){const a=this.E[e];if(!a)return PASS_OPEN;let p=this.pv.get(e);if(p&&p.v===this.evv(e))return p;p={k:null,m:.5,brk:0,v:this.evv(e)};this.pv.set(e,p);
-  const test=(r0,r1)=>{let best=0,at=0,b=0,run=0;for(let c=0;c<=8;c++){let ok=c<8;if(ok)for(let r=r0;r<=r1;r++){const v=a[r*8+c];if(v&&v!==M_BOARD&&v!==M_GLASS){ok=false;break}}if(ok)run++;else{if(run>best){best=run;at=c-run/2}run=0}}if(best>=5){for(let r=r0;r<=r1;r++)for(let c=Math.floor(at-best/2);c<at+best/2;c++)if(a[r*8+c])b++;return[at/8,b]}return null};
-  let t=test(3,14);if(t){p.k="w"}else if((t=test(3,10)))p.k="c";else for(let s=4;s<=9;s++)if((t=test(s,s+8))){p.k="v";p.s=s;break}if(t){p.m=t[0];p.brk=t[1]>0?1:0}return p}
+  const test=(r0,r1)=>{let best=0,at=0,b=0,run=0;for(let c=0;c<=8;c++){let ok=c<8;if(ok)for(let r=r0;r<=r1;r++){const v=a[r*8+c];if(v&&v!==M_BOARD&&v!==M_GLASS&&v!==M_ARM){ok=false;break}}if(ok)run++;else{if(run>best){best=run;at=c-run/2}run=0}}if(best>=5){for(let r=r0;r<=r1;r++)for(let c=Math.floor(at-best/2);c<at+best/2;c++)if(a[r*8+c]){b++;if(a[r*8+c]===M_ARM)b+=1000}return[at/8,b]}return null};
+  let t=test(3,14);if(t){p.k="w"}else if((t=test(3,10)))p.k="c";else for(let s=4;s<=9;s++)if((t=test(s,s+8))){p.k="v";p.s=s;break}if(t){p.m=t[0];p.brk=t[1]>=1000?2:t[1]>0?1:0}return p}
  evv(e){return this._ev&&this._ev.get(e)||0}
  bump(k){if(!this._ev)this._ev=new Map();if(k[0]==="e"){const e=+k.slice(1);this._ev.set(e,(this._ev.get(e)||0)+1)}}
 }

@@ -69,7 +69,7 @@ const TALK={calm:["Calm them down","Shaky players settle, and nobody gets carrie
   case"throw":{const n=Object.keys(a.nd).find(n=>a.nd[n]>0);if(!n)return false;B.thr={k:n,x:o.x,y:o.y,z:o.z,t:T};return true}
   case"open":if(!/burn|charge/.test(a.O.gad)||a.gad<=0)return false;{const w=o.e!=null&&this.wallOf(o.e);free();B.brn=0;if(w)B.br={w,st:0,co:1};else this.nextBreach(a);B.rdy=0;return!!B.br}
   case"drone":{if(a.s||a.dr<=0||a.drv||a.act||this.phase!=="live")return false;const q=this.launch(a);if(!q)return false;B.dr=q;B.dp=null;B.dhold=0;B.dsite=1;B.dl=[this.R.pick(this.siteN),this.R.pick(this.siteN)];B.mdT=T+14;a.drv=q;return true}
-  case"gad":return/^(pulse|ghost|shield)$/.test(a.O.gad)?this.useGad(a):false}return false};
+  case"gad":return/^(pulse|ghost|shield|scan|decoy|shell|gas)$/.test(a.O.gad)?this.useGad(a):false}return false};
  // everybody on one side at once
  P.call=function(s,k){const L=this.ag.filter(a=>a.s===s&&a.hp>0&&!a.human),T=this.time;if(k==="regroup"){const c=!s&&this.bomb.by||L.slice().sort((p,q)=>L.reduce((n,o)=>n+Math.hypot(o.x-p.x,o.y-p.y),0)-L.reduce((n,o)=>n+Math.hypot(o.x-q.x,o.y-q.y),0))[0];if(!c)return;const H=this.H,l=this.lvl(c.z),F=[];for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=(c.x|0)+i,y=(c.y|0)+j;if(H.stand(l,x,y)&&!(H.stair[H.cid(l,x,y)]>=0)&&(i||j)&&this.clear(c,x+.5,y+.5))F.push([Math.hypot(i,j),H.cid(l,x,y)])}F.sort((a,b)=>a[0]-b[0]);const u=[];for(const a of L){if(a===c){this.tell(a,"move",{n:H.near(a.x,a.y,a.z)});continue}const f=F.find(([,n])=>!u.some(m=>{const[,x,y]=H.npos(m),[,X,Y]=H.npos(n);return Math.hypot(x-X,y-Y)<1.4}));if(f){u.push(f[1]);this.tell(a,"move",{n:f[1]})}}this.order[s]="hold";return}
   if(k==="retake"){this.rtT=T;for(const a of L){a.bot.pin=null;a.bot.fb=0}return}
