@@ -4,8 +4,8 @@ const KEY0={fwd:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD",run:"ShiftLeft",jump
 const inpOff=[];function on(t,k,f,o){t.addEventListener(k,f,o);inpOff.push(()=>t.removeEventListener(k,f,o))}
 function lockAsk(){if(TOUCH||coach()||LV.pick||PL.nolk||!LV.cv||!LV.cv.requestPointerLock)return;try{const p=LV.cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
 function look(dx,dy,k){const a=LV.M&&LV.M.human;const z=a&&!a.drv&&!a.camv&&a.hp>0?lerp(1,.95/(a.shd?1:WP[a.cur].z),a.ads):1;PL.yaw+=dx*k*z;PL.pit=clamp(PL.pit-dy*k*z*(CFG.invy?-1:1),-1.45,1.45)}
-function inputOn(cv){inputOff();const live=()=>LV.on&&!LV.paused&&!LV.pick&&!$("#modals").children.length;
- on(document,"keydown",e=>{if(!LV.on)return;if(e.code==="Escape"){if(!LV.pick&&!$("#modals").children.length)pauseUi();return}if(!live()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const K=Object.assign({},KEY0,CFG.keys),k=Object.keys(K).find(k=>K[k]===e.code);if(!k)return;e.preventDefault();if(!e.repeat){PL.src="kb";pressKey(k,1)}});
+function inputOn(cv){inputOff();const live=()=>LV.on&&(!LV.paused||coach())&&!LV.pick&&!LV.board&&!$("#modals").children.length;
+ on(document,"keydown",e=>{if(!LV.on)return;if(e.code==="Escape"){if(!LV.pick&&!$("#modals").children.length)pauseUi();return}if(!live()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(coach()){const j="Digit1 Digit2 Digit3 Digit4 Digit5".split(" ").indexOf(e.code);if(j>=0){const a=LV.M.ag.find(a=>a.s===mySide()&&a.i===j);if(a)selCoach(LV.top.sel===a?null:a)}else if(e.code==="Space"){LV.paused=LV.paused?0:1;hudUpd()}else if(e.code==="KeyB"&&LV.M.phase!=="end"&&!LV.M.goT&&(mySide()||LV.M.phase==="live"))boardUi(0);else return;e.preventDefault();return}const K=Object.assign({},KEY0,CFG.keys),k=Object.keys(K).find(k=>K[k]===e.code);if(!k)return;e.preventDefault();if(!e.repeat){PL.src="kb";pressKey(k,1)}});
  on(document,"keyup",e=>{const K=Object.assign({},KEY0,CFG.keys),k=Object.keys(K).find(k=>K[k]===e.code);if(k)pressKey(k,0)});on(window,"blur",()=>{PL.keys={};PL.fire=PL.ads=0});
  on(cv,"contextmenu",e=>e.preventDefault());
  on(document,"pointerlockchange",()=>{if(!document.pointerLockElement&&live()&&!coach()&&!TOUCH&&LV.M.phase!=="over"&&!PL.nolk)pauseUi()});
@@ -20,7 +20,7 @@ function inputOn(cv){inputOff();const live=()=>LV.on&&!LV.paused&&!LV.pick&&!$("
  if(TOUCH)touchMake()}
 function inputOff(){inpOff.splice(0).forEach(f=>f());PL.keys={};PL.fire=PL.ads=0;PL.stk=null}
 function specNext(){const M=LV.M,a=M&&M.human;if(!a||a.hp>0||a.drv)return;if(a.camv){camStep(1);return}const l=M.ag.filter(q=>q.s===a.s&&q.hp>0);if(l.length){PL.spec=l[(l.indexOf(PL.spec)+1)%l.length];PL.sy=null}}
-function coachTap(x,y){const M=LV.M,T=LV.top;if(T.fol){T.fol=null;hudUpd();return}let b=null,bd=34;for(const a of M.ag){if(a.s!==mySide()||a.hp<=0||M.lvl(a.z)>T.fl)continue;const p=proj3(a.x,a.y,a.z+1);if(!p)continue;const d=Math.hypot(p[0]*innerWidth-x,p[1]*innerHeight-y);if(d<bd){bd=d;b=a}}if(b){T.fol=b;T.sy=null;hudUpd()}}
+function coachTap(x,y){const M=LV.M,T=LV.top;if(T.aim){coachAim(x,y);return}if(T.fol){T.fol=null;hudUpd();return}let b=null,bd=34;for(const a of M.ag){if(a.s!==mySide()||a.hp<=0||M.lvl(a.z)>T.fl)continue;const p=proj3(a.x,a.y,a.z+1);if(!p)continue;const d=Math.hypot(p[0]*innerWidth-x,p[1]*innerHeight-y);if(d<bd){bd=d;b=a}}selCoach(b===T.sel?null:b)}
 // one thing pressed or let go, from whatever device
 function pressKey(k,d){const M=LV.M,a=M&&M.human;PL.keys[k]=d;if(!a||!d||LV.paused)return;const I=a.inp;switch(k){
  case"jump":I.jump=1;break;case"use":if(a.camv)camStep(1);else if(a.hp<=0&&a.drv)ghostNext(a,1);else I.useT=1;break;case"gad":I.gad=1;break;case"boom":if(a.hp>0&&!a.down)M.setOff(a);break;case"nade":{const n=Object.keys(a.nd).find(n=>a.nd[n]>0);if(n)I.nade=n;break}

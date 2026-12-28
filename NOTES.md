@@ -31,3 +31,12 @@ More plants, bans, operator pools, careers.
 - `src/68_icons.js`: one 24x24 badge per operator (`opIcon`, `opIconCv`).
 - Results: against the v2 brain attack 69%, defence 55% (v2 against itself 60/40), 300 rounds each, before the last balance change. v3 against itself: attack 50% of 900. Stand-in player wins 63/50/36/24% of rounds on easy/normal/hard/elite (about 40 rounds each).
 - Weak: plants still rare (about 1 round in 10), attackers keep most grenades.
+
+## v4: coaching
+- `src/43_coach.js` (engine, works headless): pools (3 best operators per side per player, seeded by id and name), bans (`M.bans`), nerves (`M.mood`, change reaction by up to 10% and aim by up to 12%), talks (one per round), timeouts (2 per match), team habits and changing a losing plan, plans (`applyPlan`), orders (`tell`, `call`), round log and `review`, `scout`. Applies to every mode except bans, talks and board, which only the coach sees.
+- `src/74_board.js`: ban screen, strategy board, player cards and orders, scouting, round review. Plans are kept in `CFG.plans["map|side|site"]`. The board stops the clock (`LV.board`). It opens before defending and when an attack goes live.
+- Attack plans can't be made before the drones are done, on purpose: nobody knows the rooms yet.
+- An attacker told to wait goes in by himself at 40 s left, or when he is the last one.
+- Fixed: Anvil's cover could shut him or a teammate in (21 of 450 defenders, now 0).
+- Tests: `test/coach.js` (every order and plan), `test/coachui.py vp`, `test/fuzzc.py vp secs seed map`, `test/stuck.js`.
+- Not measured: how much a good coach helps compared with letting them decide.

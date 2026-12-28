@@ -3,8 +3,9 @@ import sys;sys.dont_write_bytecode=True
 from pw import S
 import os
 s=S('d');s.ev("m=>{window.MP=m}",os.environ.get('MP','lodge'))
+s.ev("()=>{CFG.board=0}")
 for role,first in(('play',0),('coach',1)):
-    s.ev("([r,f])=>{PL.nolk=1;LV.P=null;LV.st=null;LV.over=0;liveStart({map:MP,role:r,a:5,b:9,dif:'normal',toWin:3,first:f,seed:4})}",[role,first]);log=[]
+    s.ev("([r,f])=>{PL.nolk=1;LV.P=null;LV.st=null;LV.over=0;liveStart({map:MP,role:r,a:5,b:9,dif:'normal',toWin:3,first:f,seed:4,bans:0})}",[role,first]);log=[]
     for k in range(400):
         r=s.ev("""()=>{if(LV.over)return'over';if(LV.pick){startRound();return'round '+LV.M.round+' side '+mySide()}const M=LV.M;for(let i=0;i<240&&M.phase!=='over';i++)M.step();return null}""")
         if r:log.append(r)
