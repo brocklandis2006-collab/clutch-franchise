@@ -1,0 +1,8 @@
+# freezes shots so you can see where the streaks start
+import sys;sys.dont_write_bytecode=True
+from pw import S
+s=S('d')
+s.ev("""()=>{CFG.ptip=1;CFG.pv='fp';PLY.nolk=1;CFG.shake=0;const W=baseWorld();liveMatch({map:'highrise',A:W[3],B:W[8],you:0,play:0,style:'play',toWin:5,rt:80,seed:7,startT:0,dif:'normal'});lvGo();const M=LV.M,a=M.me,N=M.N;window.A=a;M.tacT=M.tacCT=()=>{};M.endRound=()=>{};M.hurt=()=>{};const c=[44,22];a.x=a.px=40.5;a.y=a.py=34.5;let b=0,an=0;for(let k=0;k<60;k++){const r=Math.min(N.ray(a.x,a.y,Math.cos(k*.105),Math.sin(k*.105),30),N.ray(a.x,a.y,Math.cos(k*.105+.15),Math.sin(k*.105+.15),30));if(r>b){b=r;an=k*.105}}window.AN=an;let i=0;for(const q of M.ag){if(q===a)continue;q.dummy=1;i++;q.x=q.px=a.x+Math.cos(an+(i%5-2)*.14)*(5+i*.7);q.y=q.py=a.y+Math.sin(an+(i%5-2)*.14)*(5+i*.7);const f=N.free(q.x,q.y);if(N.solid(q.x,q.y)){q.x=q.px=f[0]+.5;q.y=q.py=f[1]+.5}q.prim=q.cur=['volk','sentry','longbow','wasp'][i%4];q.mag[q.cur]=30;q.ar=100;q.hel=1}M.dummyStep=q=>{q.goal=null;q.vx=q.vy=0;q.ang=Math.atan2(a.y-q.y,a.x-q.x)+(q.id%3-1)*.9};a.prim=a.cur='volk';a.mag.volk=30;C3.who=a;C3.yaw=an;C3.pit=.03}""")
+s.w(900)
+fz="""()=>{const M=LV.M,V=LV.V;for(const q of M.ag)if(q!==A&&q.hp>0&&q.id%2){M.fire(q,q.ang,1.2,0,12)}M.fire(A,A.ang,1.2,0,12);A.lastShot=M.time;for(const e of M.ev.splice(0))if(e.t==='shot')V.on(e);for(const f of V.fx){if(f.k==='tr'||f.k==='mz')f.T=60,f.t=f.k==='tr'?.01:0}}"""
+s.ev(fz);s.w(250);s.sh('b_fp');s.ev("()=>{LV.V.fx.length=0;setPv('tp')}");s.w(500);s.ev(fz);s.w(250);s.sh('b_tp');s.ev("()=>{LV.V.fx.length=0;setPv('iso');PLY.src='pad'}");s.w(700);s.ev(fz);s.w(250);s.sh('b_iso');s.ev("()=>{LV.V.fx.length=0;setPv('top')}");s.w(500);s.ev(fz);s.w(250);s.sh('b_top');s.end()

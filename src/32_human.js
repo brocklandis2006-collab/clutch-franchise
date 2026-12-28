@@ -1,5 +1,7 @@
 // ===== A person at the controls. Same body, same guns, same rules; the aim and the feet are yours =====
 const INP0=()=>({mx:0,my:0,ang:null,fire:0,scope:0,walk:0,cr:0,rl:0,use:0,slot:0,nade:null,drop:0,as:0});
+// the body, in sprite units: everybody is hit exactly where he is drawn
+const BD={gun:14,sh:16.2,hip:10,chin:17.2,top:23.6,hw:3.1,tw:4.9,lw:3.9,cr:4.3,hd:20.4};
 const KICK={pistol:[.006,.8],smg:[.034,.62],shotgun:[.02,1],mg:[.055,.3],rifle:[.05,.42],sniper:[.03,.9],zap:[0,1]};
 function kickAt(w,n){const[k0,f]=KICK[w.t],h=[...(w.id||w.n)].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261),q=(h%97)/97,q2=((h>>>9)%89)/89,m=k0*(w.t==="rifle"?(w.dmg-18)/16:w.t==="smg"?w.dmg/28:1)*(w.sil?.72:1);if(!w.auto)return m*(((w.dmg+n*3|0)%2)?1:-1)*Math.min(1,n/3);const g=clamp((n-1.6)/5,0,1);return m*g*(Math.sin(n*f*(.75+q2*.5)+q*6.28)*.75+(q2>.5?.35:-.35))}
 {const P=Match.prototype,agent=P.agent,move=P.move,see=P.see,start=P.start,run=P.runRound,hurt=P.hurt;
@@ -31,10 +33,10 @@ function kickAt(w,n){const[k0,f]=KICK[w.t],h=[...(w.id||w.n)].reduce((a,c)=>Math
  P.kick=a=>a.kk||0;
  // your bullets test against the drawn figure: head, body and legs, as tall as they look on screen.
  // Everything is measured from the height of the barrel. U = tiles per sprite unit (feet 0, chin 15, top of the helmet 23)
- P.humanHit=function(a,ang,wall){const dx=Math.cos(ang),dy=Math.sin(ang),I=a.inp||{},U0=I.u||.0625,T=I.t||1,U=U0/T,B=8.6*U,N=this.N;if(wall==null)wall=N.ray(a.x,a.y,dx,dy,75,a.slope||0);let best=null;
+ P.humanHit=function(a,ang,wall){const dx=Math.cos(ang),dy=Math.sin(ang),I=a.inp||{},U0=I.u||.0625,T=I.t||1,U=U0/T,B=BD.gun*U,N=this.N;if(wall==null)wall=N.ray(a.x,a.y,dx,dy,75,a.slope||0);let best=null;
   const box=(cx,cy,hw,y0,y1)=>{let t0=0,t1=1e9;for(const[o,d,lo,hi]of[[a.x,dx,cx-hw,cx+hw],[a.y,dy,cy+y0,cy+y1]]){if(Math.abs(d)<1e-6){if(o<lo||o>hi)return null;continue}let p=(lo-o)/d,q=(hi-o)/d;if(p>q)[p,q]=[q,p];t0=Math.max(t0,p);t1=Math.min(t1,q)}return t0<=t1?[t0,t1]:null};
-  for(const b of this.teams[1-a.s].ag){if(b.hp<=0)continue;const D=Math.hypot(b.x-a.x,b.y-a.y);if(best&&D>best.d+1.5)continue;const c=b.cv||b.act?4*U:0,hTop=B-23.2*U+c,chin=B-14.8*U+c,hip=B-6.5*U+c*.5,feet=B+.6*U;let z=-1;
-   const lf=this.liftOf(a,b);for(const[x,y0]of[[b.x,b.y],[b.px??b.x,b.py??b.y]]){const y=y0-lf;const h=box(x,y,4.1*U0,hTop,chin),t=box(x,y,5.4*U0,chin,hip),l=box(x,y,4.6*U0,hip,feet);if(!h&&!t&&!l)continue;let q=t?1:h?2:0;
+  for(const b of this.teams[1-a.s].ag){if(b.hp<=0)continue;const D=Math.hypot(b.x-a.x,b.y-a.y);if(best&&D>best.d+1.5)continue;const c=b.cv||b.act?BD.cr*U:0,hTop=B-BD.top*U+c,chin=B-BD.chin*U+c,hip=B-BD.hip*U+c,feet=B+.6*U;let z=-1;
+   const lf=this.liftOf(a,b);for(const[x,y0]of[[b.x,b.y],[b.px??b.x,b.py??b.y]]){const y=y0-lf;const h=box(x,y,BD.hw*U0,hTop,chin),t=box(x,y,BD.tw*U0,chin,hip),l=box(x,y,BD.lw*U0,hip,feet);if(!h&&!t&&!l)continue;let q=t?1:h?2:0;
     // shooting up or down the screen the line crosses all of him: the crosshair decides
     if(h&&(t||l)){const cy=I.ay!=null&&Math.abs((I.ax??x)-x)<1.2?I.ay-y:null;q=cy!=null&&cy<=chin&&cy>=hTop-.12?2:1}
     if(h&&I.as&&I.lucky)q=2;
@@ -47,7 +49,7 @@ function kickAt(w,n){const[k0,f]=KICK[w.t],h=[...(w.id||w.n)].reduce((a,c)=>Math
  // thumbs get a little help
  P.assist=function(a,ang,k){const I=a.inp||{};I.hz=0;let b=null,v=k;for(const q of this.teams[1-a.s].ag){if(q.hp<=0||!a.vis[q.id])continue;const d=Math.hypot(q.x-a.x,q.y-a.y),df=Math.abs(angDiff(ang,Math.atan2(q.y-a.y,q.x-a.x)));const z=df*(1+d*.012);if(z<v){v=z;b=q}}if(!b)return null;const t=Math.atan2(b.y-this.liftOf(a,b)+b.vy*.03-a.y,b.x+b.vx*.03-a.x);if(!I.as)return ang+angDiff(ang,t)*.82;
   // closer to the head than to the chest? then that's what you're aiming at. From straight above or below a precise thumb decides
-  const U=(I.u||.0625)/(I.t||1),hy=b.y-this.liftOf(a,b)-10.4*U,h=Math.atan2(hy-a.y,b.x+b.vx*.03-a.x),eh=Math.abs(angDiff(ang,h)),ec=Math.abs(angDiff(ang,t)),side=Math.abs(angDiff(h,t));if(side>.012?eh<ec:ec<.045){I.hz=1;return ang+angDiff(ang,h)*.86}return ang+angDiff(ang,t)*.82};
+  const U=(I.u||.0625)/(I.t||1),hy=b.y-this.liftOf(a,b)-(BD.hd-BD.gun)*U,h=Math.atan2(hy-a.y,b.x+b.vx*.03-a.x),eh=Math.abs(angDiff(ang,h)),ec=Math.abs(angDiff(ang,t)),side=Math.abs(angDiff(h,t));if(side>.012?eh<ec:ec<.045){I.hz=1;return ang+angDiff(ang,h)*.86}return ang+angDiff(ang,t)*.82};
  P.canUse=function(a){const b=this.bomb;if(a.hp<=0)return null;if(this.phase!=="live")return null;if(b.st==="held"&&b.by===a&&this.inSiteAny(a.x,a.y))return{k:"plant"};if(b.st==="planted"&&!this.isT(a.s)&&Math.hypot(b.x-a.x,b.y-a.y)<1.7)return{k:"defuse"};let o=null,d=1.4;for(const q of this.drops||[]){const z=Math.hypot(q.x-a.x,q.y-a.y);if(z<d){d=z;o=q}}return o?{k:"gun",o}:null};
  P.move=function(dt){const h=this.me&&this.me.human&&this.me.hp>0?this.me:null;if(!h)return move.call(this,dt);const I=h.inp;let m=Math.hypot(I.mx,I.my);if(m>1){I.mx/=m;I.my/=m;m=1}h.goal=null;const ox=h.x,oy=h.y,vx=h.vx,vy=h.vy;this._hp=h.hp;h.hp=-1;move.call(this,dt);h.hp=this._hp;
   const w=WP[h.cur],sp=5*(h.knife?1.06:w.spd)*(I.cr?.38:I.walk?.5:1)*(I.scope?.62:1)*(h.hurt>0?.78:1)*(h.act?0:1),k=1-Math.exp(-dt*(m?13:17));h.vx=vx+(I.mx*sp-vx)*k;h.vy=vy+(I.my*sp-vy)*k;const r=.3,N=this.N;let nx=h.x+h.vx*dt;if(N.blk(h.x,h.y,nx+Math.sign(h.vx)*r,h.y-r*.8)||N.blk(h.x,h.y,nx+Math.sign(h.vx)*r,h.y+r*.8)){// slide around corners

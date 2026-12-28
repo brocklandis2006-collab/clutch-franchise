@@ -61,3 +61,11 @@ Bullets used to test only the spot under the feet (0.31 tiles), but the head is 
 - `CFG.pv` fp/tp/iso/top (V cycles, default fp when you play), `CFG.fov`, `CFG.invy`. Coaching keeps 2.5D. No WebGL2: falls back to 2.5D.
 - In 3D `inp.d3=1`, `inp.pit`, `inp.cam` (third person: the crosshair decides, the gun needs a clear way). `a.kk/a.kp` push the view, so the crosshair is always true.
 - Tests: `aim3.py` (exact hits, both views, level and raised), `fair3.js` (nobody sees you unseen), `view3.py`, `act3.py`. pw.py starts in 2.5D; set `PV=fp` or `PV=tp` for the others.
+
+## v12: three more maps, new operators, shots from the barrel
+- **Maps** (13 now): `blackwater` (theme rig), `highrise` (site), `meridian` (hotel, has a ceiling in 3D). `df` in the map = how slowly a set defender reacts: LOWER helps the defenders. High Rise is steep: .4 = 32% T, .62 = 40%, .78 = 52%, 1.0 = 62%.
+- **Operators** `69_ops3.js`: `opModel` is one jointed low-poly person used in first and third person; `bake3` renders the same model into sprites for 2.5D and top (`opSpr` override). No WebGL2: old painted sprites. Looks come from `opLook`.
+- **Body numbers** live in `BD` (32_human.js): drawing, hits, aim help and muzzle all read them. Never write those heights by hand anywhere else.
+- **Muzzle**: `View.muzz` (2.5D/top) and `gun3().mz` / `a.mz3` (3D) give the barrel tip; tracers and flashes start there.
+- The red cross on somebody in 2.5D test pictures is the player's crosshair on an enemy, not a drawing bug.
+- Tests: `ops3.py maps` (line-ups), `barrel.py` (freezes shots in all four views), `furnish.js`. Measured: attackers win 43 to 57% per map. Third person hides your own body when a wall pushes the camera right up to it.
