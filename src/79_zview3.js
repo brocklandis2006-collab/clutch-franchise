@@ -87,7 +87,7 @@ function draw3(V,dt,al){const M=V.M,N=M.N,gl=G3.gl,me=M.me,q=V.dpr,t=V.t+=dt,CW=
  // ---------- to the screen ----------
  const p=G3.p,fogc=hx(SKY[N.m.theme][2]).map((v,i)=>lerp(v,hx(SKY[N.m.theme][1])[i],.45)/255);gl.viewport(0,0,gw,gh);gl.clearColor(0,0,0,1);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(p);const u=p.u,bindT=(n,tx)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,tx)};gl.uniform1i(u.t0,0);gl.uniform1i(u.t1,1);gl.uniform1i(u.t2,2);gl.uniform1i(u.lm,3);bindT(0,G3.t0);bindT(1,G3.t1);bindT(2,G3.pt);bindT(3,G3.lt);
- gl.uniform3f(u.cam,C3.x,C3.y,C3.z);gl.uniform4f(u.rot,cy,sy,Math.cos(C3.cp),Math.sin(C3.cp));gl.uniform2f(u.prj,C3.fx,C3.fy);gl.uniform2f(u.rg,F3.N,F3.F);gl.uniform3f(u.fog,...fogc);gl.uniform1f(u.fd,/city|fair|metro/.test(N.m.theme)?.012:.0085);gl.uniform1f(u.bl,0);gl.uniform1f(u.vm,0);const ID=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];gl.uniformMatrix4fv(u.mdl,false,ID);
+ gl.uniform3f(u.cam,C3.x,C3.y,C3.z);gl.uniform4f(u.rot,cy,sy,Math.cos(C3.cp),Math.sin(C3.cp));gl.uniform2f(u.prj,C3.fx,C3.fy);gl.uniform2f(u.rg,F3.N,F3.F);gl.uniform3f(u.fog,...fogc);gl.uniform1f(u.fd,/city|fair|metro|rig|hotel/.test(N.m.theme)?.012:.0085);gl.uniform1f(u.bl,0);gl.uniform1f(u.vm,0);const ID=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];gl.uniformMatrix4fv(u.mdl,false,ID);
  const run=(v,n)=>{gl.bindVertexArray(v);gl.drawArrays(gl.TRIANGLES,0,n)},up=L=>{gl.bindVertexArray(G3.dyn.v);gl.bindBuffer(gl.ARRAY_BUFFER,G3.dyn.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,L.a.subarray(0,L.n));gl.drawArrays(gl.TRIANGLES,0,L.n/13)};
  run(G3.wv.v,G3.wv.n);
  // guns on the floor lie on their side
