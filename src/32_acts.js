@@ -114,5 +114,5 @@ const ACTT={reinf:3.2,board:1.6,unboard:.9,plant:4,defuse:6,revive:4,burn:1.6,ch
  P.stepDrone=function(q,dt){const H=this.H,sp=3.6,vx=(q.mx||0)*sp,vy=(q.my||0)*sp;if(q.mx||q.my){const f=(x,y)=>{if(H.gz(x,y,q.z)>q.z+.36||H.hitBox(x,y,q.z,.11,.2,.04)&&!H.hitBox(q.x,q.y,q.z,.1,.2,.04))return false;q.x=x;q.y=y;return true};if(!f(q.x+vx*dt,q.y+vy*dt)){f(q.x+vx*dt,q.y);f(q.x,q.y+vy*dt)}if((q.nt=(q.nt||0)-dt)<0){q.nt=.4;this.noise({s:0},3.2,"drone",q.x,q.y,q.z)}}
   if(q.jump&&q.vz===0){q.vz=4.6;q.jump=0;this.emit("hop",{q})}const g=H.gz(q.x,q.y,q.z);if(q.z>g+.01||q.vz>0){q.vz-=13*dt;q.z=Math.max(g,q.z+q.vz*dt);if(q.vz>0&&H.roofed(q.x,q.y,q.z,.2))q.vz=0;if(q.z<=g)q.vz=0}else{q.z=g;q.vz=0}};
  P.canSteal=function(q){if(!q||!q.steal)return null;return this.ob.find(t=>t.s===1&&(t.k==="trap"||t.k==="cam"||t.k==="jam"||t.k==="mitt"||t.k==="heal")&&Math.hypot(t.x-q.x,t.y-q.y)<1.3&&Math.abs(t.z-q.z)<(t.k==="cam"?2.9:1.6))};
- P.steal=function(q){const t=this.canSteal(q);if(!t)return false;q.steal=0;this.del(t);this.emit("steal",{q,t});return true};
+ P.steal=function(q){const t=this.canSteal(q);if(!t)return false;q.steal=0;this.del(t);this.emit("steal",{q,th:t});return true};
 }

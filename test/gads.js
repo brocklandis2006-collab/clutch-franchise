@@ -1,0 +1,5 @@
+// how much of its gadget and grenades does each operator use. gads.js rounds
+const E=require("./lib.js"),N=+process.argv[2]||60,c={};
+for(let i=0;i<N;i++){const M=new E.Siege({map:["lodge","bank","station"][i%3],seed:i*131,teams:[E.mkT("n",72,i),E.mkT("o",72,i+70)],first:i%2});M.start({});const g=M.ag.map(a=>[a.gad,{...a.nd}]);while(M.phase!=="over"){M.step();for(const a of M.ag)if(a.shd&&a.gad)a.gad=0,a.gad=g[M.ag.indexOf(a)][0],a._sh=1;for(const e of M.ev.splice(0))if(/ste/.test(e.t)&&e.t!=="step")c.st=(c.st||0)+1}for(const a of M.ag)if(a._sh)c.sh=(c.sh||0)+1;M.ag.forEach((a,j)=>{const o=c[a.op]||(c[a.op]={n:0,g0:0,g:0,nd:{}});o.n++;o.g0+=g[j][0];o.g+=g[j][0]-a.gad;for(const k in g[j][1]){const q=o.nd[k]||(o.nd[k]=[0,0]);q[1]+=g[j][1][k];q[0]+=g[j][1][k]-(a.nd[k]||0)}})}
+for(const k in E.OPER){const o=c[k];if(o)console.log((E.OPER[k].side||"")+k.padEnd(9),E.OPER[k].gad.padEnd(8),"rounds",String(o.n).padEnd(4),"gadget used",(o.g/Math.max(1,o.g0)*100).toFixed(0)+"%",Object.entries(o.nd).filter(q=>q[1][1]).map(([a,b])=>a+" "+(b[0]/b[1]*100).toFixed(0)+"%").join(" "))}
+console.log("rounds with the shield up",c.sh,"things stolen",c.st)

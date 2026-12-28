@@ -21,3 +21,13 @@ Measured: attackers win 38 to 53% by seed set, about 47% overall; plants 7 to 14
 - Measured: attackers win 44 to 59% per building, plants 12 to 15%, walls opened about 0.7 a round, somebody walks through a hole in 3 rounds of 10.
 ## Next
 More plants, bans, operator pools, careers.
+
+## v3: tactics and operator icons
+- `src/42_tactics.js`: brain on top of 40/41. `v2:1` (or `v2:[0,1]`) in the match options gives a team the old brain, `off:"letters"` switches single ideas off (see `offX`).
+- Measure with 300+ rounds per setting; 40 to 100 rounds is noise. `test/side.js def|att|both|old rounds seed off setup style`, `test/ab2.js`, `test/when.js` (when and where people die), `test/watch.js`, `test/gads.js` (gadget use per operator).
+- Learned: v2 decided about 70% of deaths before the attack began; defenders died while moving, hardly ever on their spot; my own spot picking and the "stay away from windows" rule both made defence worse and are gone.
+- Rule change: whoever already aims at the place reacts faster, on both sides (was: any defender standing still). Computer defenders get x.8 reaction and x.86 aim error as home advantage.
+- `steal` event had its name overwritten by its own data (`t`): never use `t` as a key in `emit`.
+- `src/68_icons.js`: one 24x24 badge per operator (`opIcon`, `opIconCv`).
+- Results: against the v2 brain attack 69%, defence 55% (v2 against itself 60/40), 300 rounds each, before the last balance change. v3 against itself: attack 50% of 900. Stand-in player wins 63/50/36/24% of rounds on easy/normal/hard/elite (about 40 rounds each).
+- Weak: plants still rare (about 1 round in 10), attackers keep most grenades.
