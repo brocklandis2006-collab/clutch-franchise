@@ -38,8 +38,9 @@ function tiltPic(id){let P=TILTPIC.get(id);if(P)return P;const flat=mapPic(id,1)
 const TH_NEON=["#ff4fa0","#1ff0e0","#ffd23f","#8a7bff"];
 // one 16 x 22 piece of wall
 function wallBit(q,th,k,R,hs,x,glow){const o="#10131c";
+ if(th==="fair"){const c=R.pick(TH_NEON);if(k<.5){for(let i=0;i<8;i++){q(i%2?c:"#f4ead0",i*2,3,2,5+(i%2));}q("#1a0f24",1,9,14,10);q("#ffd98a",2,10,12,7);q(c,3,13,3,4);q("#7be07a",7,14,3,3);q("#ff5a4a",11,12,2,5);glow(44,"#ffd890",.3)}else{for(let i=0;i<4;i++){q(o,i*4,6+(i%2)*2,4,4);q(["#ffd23f","#ff5a8a","#5fd0ff","#7be07a"][i],i*4+1,7+(i%2)*2,2,2)}glow(40,c,.24)}return}
  if(th==="city"){const c=R.pick(TH_NEON);q("#0d0f1c",1,3,14,12);q(c,2,4,12,1);q(c,2,13,12,1);if(k<.4){q(c,4,7,3,4);q(c,9,7,3,4)}else if(k<.7){q(c,3,7,10,1);q(c,3,10,7,1)}else{q(c,6,6,4,6);q("#0d0f1c",7,8,2,2)}glow(52,c,.3);return}
- if(k<.3){q(o,2,4,12,18);q(th==="snow"?"#3f7fae":th==="docks"?"#8f3a22":th==="factory"?"#6a5a2a":"#5a3a22",3,5,10,17);q("rgba(255,255,255,.22)",3,5,10,1);q("rgba(0,0,0,.28)",5,8,6,5);q("rgba(0,0,0,.28)",5,15,6,5);q("#ffd23f",11,13,1,2);q("rgba(255,255,255,.18)",2,3,12,1);return}
+ if(k<.3){q(o,2,4,12,18);q(th==="snow"?"#3f7fae":th==="docks"?"#8f3a22":th==="factory"?"#6a5a2a":th==="airport"?"#5f7fa8":th==="metro"?"#3f6f8f":"#5a3a22",3,5,10,17);q("rgba(255,255,255,.22)",3,5,10,1);q("rgba(0,0,0,.28)",5,8,6,5);q("rgba(0,0,0,.28)",5,15,6,5);q("#ffd23f",11,13,1,2);q("rgba(255,255,255,.18)",2,3,12,1);return}
  if(k<.62){q(o,2,5,12,10);if(th==="desert"||th==="village"){q("#7a4a2a",3,6,10,8);q("#a86a3c",3,6,4,8);q("#a86a3c",9,6,4,8);q("#8a5530",3,9,4,1);q("#8a5530",9,9,4,1)}else{q("#ffd98a",3,6,10,8);q("#fff2c8",3,6,10,2);q(o,8,6,1,8);q(o,3,10,10,1);glow(34,"#ffc870",.22)}q("rgba(255,255,255,.25)",1,15,14,1);return}
  if(k<.8){q(o,6,4,4,6);q("#ffe9a8",7,5,2,4);q("rgba(255,240,190,.25)",4,10,8,3);glow(44,"#ffd890",th==="snow"||th==="desert"?.12:.28);return}
  if(th==="jungle"||th==="village"){for(let i=0;i<7;i++){const l=6+(hs(x,i)*13|0);q(i%2?"#5f8a3c":"#79a84a",1+i*2,1,2,l);q("#4b7232",1+i*2,l,1,2)}return}

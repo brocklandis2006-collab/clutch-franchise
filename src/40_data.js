@@ -104,10 +104,12 @@ const STY=["Balanced","Fast","Patient","Tricky","Aggressive defense"];
 const STYLE_W={Balanced:{},Fast:{rushA:2,rushB:2,execA:.8,execB:.8,pick:.4},Patient:{default:1.6,pick:2,rushA:.4,rushB:.4},Tricky:{fakeA:2.6,fakeB:2.6,splitA:1.6,splitB:1.6},"Aggressive defense":{aggro:2.4,midctl:1.5,retake:.4}};
 function genTeam(R,org,used){const t={id:org.id,n:org.n,ab:org.ab,reg:org.reg,nat:org.nat,p:org.p,s:org.s,ic:org.ic,sh:org.sh,players:[],maps:{},book:{},styleN:R.pick(STY),lv:org.lv};
  for(const r of ROLE_L){const p=genPlayer(R,{lvl:org.lv-1.5+R.g()*2.6,nat:natFor(R,org),role:r,avoid:t.players});p.name=nickFor(R,used);t.players.push(p)}const s=genPlayer(R,{lvl:org.lv-8,nat:natFor(R,org),age:R.i(17,21)});s.name=nickFor(R,used);t.players.push(s);
- const pf=R.sh(MAPS.map(m=>m.id));pf.forEach((m,i)=>t.maps[m]=Math.round(clamp(72-i*7+R.g()*7+(org.lv-70)*.3,15,95)));for(const z of["T","CT"])for(const k in STRATS[z])t.book[k]=Math.round(clamp(48+R.g()*14+(STYLE_W[t.styleN][k]||1)*6+(org.lv-70)*.5,15,95));t.chem=Math.round(clamp(55+R.g()*12,20,90));return t}
+ const pf=R.sh(MAPS.slice(0,7).map(m=>m.id));pf.forEach((m,i)=>t.maps[m]=Math.round(clamp(72-i*7+R.g()*7+(org.lv-70)*.3,15,95)));for(const z of["T","CT"])for(const k in STRATS[z])t.book[k]=Math.round(clamp(48+R.g()*14+(STYLE_W[t.styleN][k]||1)*6+(org.lv-70)*.5,15,95));t.chem=Math.round(clamp(55+R.g()*12,20,90));mapFill(t);return t}
 // what the engine needs from a club
 function engTeam(t,map,o){o=o||{};return{id:t.id,name:t.n,players:(o.five||lineup(t)),comfort:t.maps[map],chem:t.chem,book:t.book,style:STYLE_W[t.styleN]||{}}}
 function lineup(t){if(t.line){const l=t.line.map(id=>t.players.find(p=>p.id===id)).filter(Boolean);if(l.length===5)return l}return bestFive(t)}
 function bestFive(t){const l=t.players.slice(),o=[];for(const r of ROLE_L){const c=l.filter(p=>p.role===r).sort((a,b)=>ovr(b)-ovr(a))[0];if(c){o.push(c);l.splice(l.indexOf(c),1)}}l.sort((a,b)=>ovr(b)-ovr(a));while(o.length<5&&l.length)o.push(l.shift());return o}
 const teamOvr=t=>{const l=lineup(t);return l.length?Math.round(l.reduce((s,p)=>s+ovr(p),0)/l.length):0};
+// maps that came later: every team gets a comfort for them, worked out from who they are, so nobody else changes
+function mapFill(t){t.maps=t.maps||{};const o=Object.values(t.maps),av=o.length?o.reduce((a,b)=>a+b,0)/o.length:55;let h=11;for(const c of String(t.n||"team"))h=Math.imul(h^c.charCodeAt(0),16777619);const R=mkRng(h>>>0);for(const m of MAPS){const v=Math.round(clamp(av+R.g()*13,15,92));if(t.maps[m.id]==null)t.maps[m.id]=v}return t}
 let BASE=null;function baseWorld(){if(BASE)return BASE;const R=mkRng(20270),used=new Set();const pid=PID;PID=1;BASE=ORGS.map(o=>genTeam(R,o,used));PID=Math.max(pid,PID);BASE.used=used;return BASE}
