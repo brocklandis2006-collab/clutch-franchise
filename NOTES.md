@@ -46,3 +46,12 @@ Bullets used to test only the spot under the feet (0.31 tiles), but the head is 
 - Fixed: non-lethal hits on the human were undone in the same step (`_hp`); players could die after the round was decided; bots froze in the open (goal with run 0); bots cut ramp corners; look timers survived between rounds; bots walked into fire and threw it on friends.
 - Survivors keep everything; the bots may trade up, the human's gun is never swapped.
 - New tests: bugs.js (silly behaviour), gear.js (saved gear), fire.js, smart.js (new habits vs old), levels.js (coaching difficulty), bal.sh (T win per map).
+
+## v10
+- **2.5D camera** (67_tilt.js, `CFG.cam3`, V key): ground at .75, walls 22 px, raised floor 8, crates 17, low cover 9 (`TILT`). `tiltPic(id)` bakes one finished picture plus a strip atlas per row; `View.cover` repaints the strips in front of a person, `behind` + `shadeSpr` draw the see-through outline. `View.T/EL/el()` are the tilt and lift; `inp.t/el` + `Match.liftOf` keep aim exact. Fog is drawn after people in 2.5D. `mapPic(id,1)` is the bare ground version.
+- **Maps**: gate14 (airport), laststop (metro), midway (fair). Careers use `G.pool` (seven ids, `poolOf`, `poolTurn` swaps one every half). `mapFill` gives teams a comfort for maps they lack (old saves, rosters) without changing anybody else.
+- **Feel**: `kickAt` recoil pattern per gun (`a.kk`), view kick, brass, damage numbers (`CFG.dmgn`).
+- **Sound**: `gunVoice` per gun, `sfx(k,gap,{x,y,r,v,id})` pans, fades and muffles behind walls; footsteps, reloads, bomb beeps speed up under 10 s.
+- **Controls** (`ctlUi`): `KEY0`/`CFG.keys`, mouse lock + `CFG.sens`, `CFG.stick`, `CFG.aid`, `CFG.bsz`. Thumb headshots come from aim (`I.hz` in assist), not luck.
+- **Pro start**: `fairDraw` (first opponent near your level), `proGap` (the coach expects less against giants).
+- New tests: tilt.py, feel.py; hitbox.py now covers both cameras and raised targets. Run browser tests one at a time: they time out when they share the two cores.
