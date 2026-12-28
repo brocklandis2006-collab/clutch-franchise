@@ -55,3 +55,9 @@ Bullets used to test only the spot under the feet (0.31 tiles), but the head is 
 - **Controls** (`ctlUi`): `KEY0`/`CFG.keys`, mouse lock + `CFG.sens`, `CFG.stick`, `CFG.aid`, `CFG.bsz`. Thumb headshots come from aim (`I.hz` in assist), not luck.
 - **Pro start**: `fairDraw` (first opponent near your level), `proGap` (the coach expects less against giants).
 - New tests: tilt.py, feel.py; hitbox.py now covers both cameras and raised targets. Run browser tests one at a time: they time out when they share the two cores.
+
+## v11: first and third person
+- `68_world3.js`: WebGL2 world built from the same `nav` data (`build3`), heights in `F3`, `ray3` (solid world), `people3` (hit boxes as drawn), landmarks `mark3`, sky `sky3`, light map with sun shadows and lamps. `79_zview3.js`: `C3` camera state, `playInput` wrap (mouse lock, thumbs, sticks), `draw3`, own hands `hands3`, overlay `over3`, `gun3` turns gun pictures into solid models. People are painted by `View.man` onto one sheet and shown as billboards.
+- `CFG.pv` fp/tp/iso/top (V cycles, default fp when you play), `CFG.fov`, `CFG.invy`. Coaching keeps 2.5D. No WebGL2: falls back to 2.5D.
+- In 3D `inp.d3=1`, `inp.pit`, `inp.cam` (third person: the crosshair decides, the gun needs a clear way). `a.kk/a.kp` push the view, so the crosshair is always true.
+- Tests: `aim3.py` (exact hits, both views, level and raised), `fair3.js` (nobody sees you unseen), `view3.py`, `act3.py`. pw.py starts in 2.5D; set `PV=fp` or `PV=tp` for the others.
