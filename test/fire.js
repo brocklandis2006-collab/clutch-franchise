@@ -1,0 +1,5 @@
+// how often do they burn, and in whose fire: node test/fire.js N
+const E=require("./load.js")("MAPS,Match,baseWorld,engTeam");const W=E.baseWorld(),N=+process.argv[2]||4,q={rounds:0,fires:0,ownDmg:0,ownDeaths:0,foeDmg:0,foeDeaths:0,walkedIn:0,secIn:0};
+for(const m of E.MAPS)for(let g=0;g<N;g++){const M=new E.Match({map:m.id,seed:g*17+3,startT:g&1,teams:[E.engTeam(W[4],m.id),E.engTeam(W[5],m.id)],toWin:9});const hurt=M.hurt;M.hurt=function(b,d,a,by,h){const p=b.hp;hurt.call(this,b,d,a,by,h);if(by==="fire"){const k=a?"foe":"own";q[k+"Dmg"]+=p-b.hp;if(b.hp<=0)q[k+"Deaths"]++}};const pop=M.pop;M.pop=function(n){if(n.k==="fire")q.fires++;pop.call(this,n)};const was=new Set();
+ while(!M.over){M.plan();M.start();q.rounds++;was.clear();while(M.phase!=="done"){M.step(1/30);for(const a of M.ag){const f=a.hp>0&&M.fx.find(f=>f.t==="fire"&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+.2);if(f){q.secIn+=1/30;if(!was.has(a.id)&&f.age>.5)q.walkedIn++;was.add(a.id)}else was.delete(a.id)}}M.ev.length=0;M.nextUp()}}
+q.ownDmg=Math.round(q.ownDmg);q.foeDmg=Math.round(q.foeDmg);q.secIn=Math.round(q.secIn);console.log(q);

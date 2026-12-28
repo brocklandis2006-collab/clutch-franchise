@@ -94,11 +94,12 @@ class Match{
   const drop=[];let awpers=t.ag.filter(a=>a.prim==="longbow").length;
   for(const a of t.ag){if(a.want){this.shop(a,a.want,T);continue}
    if(pist){if(a.role==="support"){nades(a,2)}else if(!T&&a.role==="igl"&&sp(a,400)){a.kit=1;nades(a,1)}else if(R()<.66)arm(a);else{const k=this.choose(a,["anvil","sabre","rattler","cub","twins","marshal"],T);if(sp(a,WP[k].price)){a.sec=k;nades(a,1)}else arm(a)}continue}
-   if(kind==="eco"){if(!a.prim&&a.money>=2400&&R()<.4){const k=this.choose(a,["anvil","cub","sabre","rattler","comet","twins","marshal"],T);if(sp(a,WP[k].price))a.sec=k}continue}
+   if(kind==="eco"){if(!a.prim&&WP[a.sec].price<500&&a.money>=2400&&R()<.4){const k=this.choose(a,["anvil","cub","sabre","rattler","comet","twins","marshal"],T);if(sp(a,WP[k].price))a.sec=k}continue}
    const reserve=kind==="half"?1400:0,bud=a.money-reserve,awpOK=a.role==="awp"&&a.e.awp>.25;
-   if(!a.prim||(WP[a.prim].t!=="rifle"&&WP[a.prim].t!=="sniper"&&a.money>4300)||(awpOK&&a.prim!=="longbow"&&a.money>=6100&&!awpers)){
+   // a saved gun stays: only the bots trade up, and never you
+   if(!a.prim||a.slot!==(s===this.o.human?this.o.play:-1)&&((WP[a.prim].t!=="rifle"&&WP[a.prim].t!=="sniper"&&a.money>4300)||(awpOK&&a.prim!=="longbow"&&a.money>=6100&&!awpers))){
     if(kind!=="half"&&awpOK&&a.money>=(kind==="force"?4900:5400)&&!awpers){sp(a,4750);a.prim="longbow";awpers++}
-    else if(!a.prim||WP[a.prim].t!=="rifle"){const rf=T?["volk","jackal"]:["sentry","ranger"];if(T?this.fav(a,"tl")>.86&&bud>4200:this.fav(a,"tl")>.88&&bud>4600)rf[0]=T?"talon":"bishop";else if(!T&&this.fav(a,"wh")>.5)rf[0]="whisper";if(a.money>12500&&R()<.16)rf[0]=R()<.5?"anchor":T?"drumlin":"halden";if(bud>=WP[rf[0]].price+1000){sp(a,WP[rf[0]].price);a.prim=rf[0]}else if(bud>=WP[rf[1]].price+650){sp(a,WP[rf[1]].price);a.prim=rf[1]}else if(awpOK&&bud>=2350){sp(a,1700);a.prim="kestrel"}else if(bud>=1900&&kind!=="eco"){const w=this.choose(a,R()<.8?["wasp","hush","brick","hornet","swift","keg"]:["drover","boxer","stub","mule"],T);sp(a,WP[w].price);a.prim=w}else if(bud>=1350&&kind==="force"){const k=this.choose(a,["anvil","sabre","rattler","comet"],T);if(sp(a,WP[k].price))a.sec=k}}}
+    else if(!a.prim||WP[a.prim].t!=="rifle"){const rf=T?["volk","jackal"]:["sentry","ranger"];if(T?this.fav(a,"tl")>.86&&bud>4200:this.fav(a,"tl")>.88&&bud>4600)rf[0]=T?"talon":"bishop";else if(!T&&this.fav(a,"wh")>.5)rf[0]="whisper";if(a.money>12500&&R()<.16)rf[0]=R()<.5?"anchor":T?"drumlin":"halden";if(bud>=WP[rf[0]].price+1000){sp(a,WP[rf[0]].price);a.prim=rf[0]}else if(bud>=WP[rf[1]].price+650){sp(a,WP[rf[1]].price);a.prim=rf[1]}else if(awpOK&&bud>=2350){sp(a,1700);a.prim="kestrel"}else if(bud>=1900&&kind!=="eco"){const w=this.choose(a,R()<.8?["wasp","hush","brick","hornet","swift","keg"]:["drover","boxer","stub","mule"],T);sp(a,WP[w].price);a.prim=w}else if(bud>=1350&&kind==="force"&&WP[a.sec].price<500){const k=this.choose(a,["anvil","sabre","rattler","comet"],T);if(sp(a,WP[k].price))a.sec=k}}}
    if(a.money-reserve>=650||kind!=="half")arm(a);if(!T&&!a.kit&&a.money-reserve>=900&&(a.role!=="awp"||a.money>2500)&&sp(a,400))a.kit=1;nades(a,Math.floor((a.money-reserve)/420)>3?4:Math.max(0,Math.floor((a.money-reserve)/420)));if(WP[a.sec].price<400&&a.money-reserve>2400&&R()<.5){const k=this.choose(a,["anvil","sabre","rattler","cub"],T);if(sp(a,WP[k].price))a.sec=k}if(a.money>1500&&R()<.06&&sp(a,200))a.zap=1;if(a.money>800&&!a.nd.decoy&&this.fav(a,"dc")>.8&&sp(a,50))a.nd.decoy=1}
   // rich players buy for poor ones
   if(kind==="full"||kind==="force")for(const a of t.ag)if(!a.prim&&!a.want){const g=t.ag.filter(b=>b!==a&&b.prim&&b.money>=3300&&!b.want).sort((x,y)=>y.money-x.money)[0];if(g){const w=T?"volk":"sentry";g.money-=WP[w].price;a.prim=w;arm(a)}}}
@@ -196,17 +197,18 @@ class Match{
  hear(b,r,fz){for(const a of this.teams[1-b.s].ag)if(a.hp>0&&Math.hypot(a.x-b.x,a.y-b.y)<r*(.7+a.e.sen*.5))return this.spot(a,b,fz)}
  agent(a,dt){const R=this.R,E=this.teams[1-a.s].ag;a.cd-=dt;a.fl=Math.max(0,a.fl-dt);a.hurt=Math.max(0,a.hurt-dt);a.rc=Math.max(0,a.rc-dt*(3.4+a.e.spr*2.4)*(a.trig?0:1.6));a.trig=0;if(a.rel>0){a.rel-=dt;if(a.rel<=0)a.mag[a.cur]=WP[a.cur].mag}
   // eyes
-  if((this.tick+a.id)%2===0||this.phase==="post"){const h=dt*2;for(const b of E){const v=b.hp>0&&this.see(a,b);a.vis[b.id]=v?1:0;if(v){const an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x))),d=Math.hypot(b.x-a.x,b.y-a.y);const q=this.intel[a.s][b.id],exp=q&&this.time-q.t<3?.8:1;const rt=(.36-.17*a.e.ref)*(1+an*.75)*exp*(1+Math.max(0,d-18)*.012)*(an<.35&&a.pi>=a.plan.length-1?(a.holding?(this.N.m.df||.74)*.85*(this.tac[a.s]&&this.tac[a.s].k!=='retake'?1:1.25):a.group==='P'?this.N.m.pp||1.08:this.isT(a.s)&&this.tac[a.s]&&this.tac[a.s].ph==='setup'&&a.plan[a.pi]&&a.plan[a.pi].hold?.8:1):1)*(a.fl>0?1.6:1)*(a.act?1.8:1)*(this.dif?this.dif[a.s]:1);a.aw[b.id]+=h/rt;if(a.aw[b.id]>=1){this.spot(a,b);b.seen=this.time}}else a.aw[b.id]=Math.max(0,a.aw[b.id]-h*1.4)}}
+  if((this.tick+a.id)%2===0||this.phase==="post"){const h=dt*2;for(const b of E){const v=b.hp>0&&this.see(a,b);a.vis[b.id]=v?1:0;if(v){const an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x))),d=Math.hypot(b.x-a.x,b.y-a.y);const q=this.intel[a.s][b.id],exp=q&&this.time-q.t<3?.8:1;const rt=(.36-.17*a.e.ref)*(1+an*.75)*exp*(1+Math.max(0,d-18)*.012)*(an<.35&&a.pi>=a.plan.length-1?(a.holding?(this.N.m.df||.74)*.85*(this.tac[a.s]&&this.tac[a.s].k!=='retake'?1:1.25):a.group==='P'?this.N.m.pp||1.08:this.isT(a.s)&&this.tac[a.s]&&this.tac[a.s].ph==='setup'&&a.plan[a.pi]&&a.plan[a.pi].hold?.8:1):1)*(a.fl>0?1.6:1)*(a.act?1.8:1)*this.lv[a.s].rt;a.aw[b.id]+=h/rt;if(a.aw[b.id]>=1){this.spot(a,b);b.seen=this.time}}else a.aw[b.id]=Math.max(0,a.aw[b.id]-h*1.4)}}
   // pick a target
-  if(this.phase==="live"||this.phase==="post"){let best=null,bs=1e9;for(const b of E)if(b.hp>0&&a.vis[b.id]&&a.aw[b.id]>=1){const d=Math.hypot(b.x-a.x,b.y-a.y),an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x)));let q=d*.5+an*9-(b===a.tgt?5:0)-(b.hp<40?1.5:0);if(b.act)q-=2;if(q<bs){bs=q;best=b}}
-   if(best!==a.tgt){if(best){const ac=a.e.aim,w=WP[a.cur],an=Math.abs(angDiff(a.ang,Math.atan2(best.y-a.y,best.x-a.x))),s0=lerp(.13,.05,ac)*(1+an)*(a.holding?.8:1);a.errL=R.g()*s0;a.errV=R.g()*s0*.6;a.rk=0;a.hs=R()<.1+.34*ac&&w.t!=="sniper";a.burst=0}a.tgt=best;a.tT=0}
+  if(this.phase==="post"){a.tgt=null}
+  if(this.phase==="live"){let best=null,bs=1e9;for(const b of E)if(b.hp>0&&a.vis[b.id]&&a.aw[b.id]>=1){const d=Math.hypot(b.x-a.x,b.y-a.y),an=Math.abs(angDiff(a.ang,Math.atan2(b.y-a.y,b.x-a.x)));let q=d*.5+an*9-(b===a.tgt?5:0)-(b.hp<40?1.5:0);if(b.act)q-=2;if(q<bs){bs=q;best=b}}
+   if(best!==a.tgt){if(best){const ac=a.e.aim,w=WP[a.cur],an=Math.abs(angDiff(a.ang,Math.atan2(best.y-a.y,best.x-a.x))),s0=lerp(.13,.05,ac)*(1+an)*(a.holding?.8:1)*this.lv[a.s].er;a.errL=R.g()*s0;a.errV=R.g()*s0*.6;a.rk=0;a.hs=R()<(.1+.34*ac)*this.lv[a.s].hs&&w.t!=="sniper";a.burst=0}a.tgt=best;a.tT=0}
    if(a.tgt){a.tT+=dt;a.saw=this.time;a.seenAt=[a.tgt.x,a.tgt.y]}}
   if((a.think-=dt)<=0){a.think=.1+R()*.03;this.brain(a)}
   this.aim(a,dt)}
  brain(a){const N=this.N,R=this.R,w=WP[a.cur],b=this.bomb;let g=null,run=1;a.look=null;
   // weapon in hand
   const best=a.prim||a.sec;if(a.cur!==best&&!a.tgt&&a.rel<=0)a.cur=best;if(a.cur!=='zap'&&a.rel<=0&&a.mag[a.cur]<=0){if(a.tgt&&a.cur===a.prim&&Math.hypot(a.tgt.x-a.x,a.tgt.y-a.y)<12&&a.mag[a.sec]>0){a.cur=a.sec;a.cd=.35}else{a.rel=w.rel;this.emit("reload",{a})}}
-  else if(a.cur!=='zap'&&a.rel<=0&&!a.tgt&&a.mag[a.cur]<w.mag*.5&&this.time-a.saw>1.4&&!a.act){a.rel=w.rel;this.emit("reload",{a})}
+  else if(a.cur!=='zap'&&a.rel<=0&&!a.tgt&&a.mag[a.cur]<w.mag*.5&&this.time-a.saw>1.4&&!a.act&&(a.mag[a.cur]<w.mag*.25||!this.intel[a.s].some((q,i)=>q&&!q.snd&&this.ag[i].hp>0&&this.time-q.t<2.5&&Math.hypot(q.x-a.x,q.y-a.y)<11))){a.rel=w.rel;this.emit("reload",{a})}
   if(this.phase==="post"){a.goal=null;a.act=null;return}
   // fire and falling grenades
   const fr=this.fx.find(f=>f.t==="fire"&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+.5);if(fr&&!(a.act==="defuse"&&b.tl<6)){const an=Math.atan2(a.y-fr.y,a.x-fr.x);for(const o of[0,.7,-.7,1.4,-1.4,2.2,-2.2]){const x=fr.x+Math.cos(an+o)*(fr.r+1.4),y=fr.y+Math.sin(an+o)*(fr.r+1.4);if(!N.solid(x,y)&&N.walk(a.x,a.y,x,y)){a.act=null;a.goal=[x,y];a.run=1;a.direct=1;return}}}a.direct=0;
@@ -218,11 +220,13 @@ class Match{
   if(a.fl>.5){const h=a.backP;if(h&&N.walk(a.x,a.y,h[0],h[1])){a.goal=h;a.run=1;return}a.goal=null;return}
   // coach's direct order comes first
   if(a.ord){const o=a.ord,d=Math.hypot(o.x-a.x,o.y-a.y);a.goal=d>.4?[o.x,o.y]:null;a.run=o.walk?0:1;if(o.look)a.look=o.look;if(d<.6){if(b.st==="held"&&b.by===a&&this.inSiteAny(a.x,a.y)&&this.isT(a.s)&&o.pl!==0){this.startPlant(a);return}if(b.st==="planted"&&!this.isT(a.s)&&Math.hypot(b.x-a.x,b.y-a.y)<1.6){a.act="defuse";a.actT=0;this.emit("defuse",{a});return}}if(a.goal===null&&!a.look)this.scan(a);this.near(a);return}
+  if(this.smart(a))return;
   if(a.fetch){if(b.st!=="drop")a.fetch=0;else{a.goal=[b.x,b.y];a.run=1;if(Math.hypot(b.x-a.x,b.y-a.y)<.8){a.fetch=0;this.take(a)}return}}
   if(b.st==="drop"&&this.isT(a.s)&&Math.hypot(b.x-a.x,b.y-a.y)<1)this.take(a);
   // he was just here: hold the angle, or go get him
-  const si=a.seenAt&&this.time-a.saw<2.6;if(si&&!a.toPl){if(a.holding||this.isT(a.s)&&this.tac[a.s].ph==="post"){a.look=a.seenAt;const p=a.plan[a.pi];if(p&&p.x)a.goal=Math.hypot(p.x-a.x,p.y-a.y)>.5?[p.x,p.y]:null;else a.goal=null;a.run=0;return}
-   if(a.hp<35&&a.e.sen>R()*1.2){a.look=a.seenAt;a.goal=a.backP||null;return}if(this.time-a.saw<.9){a.look=a.seenAt;a.goal=null;return}}
+  const si=a.seenAt&&this.time-a.saw<2.6;if(si&&!a.toPl){if(a.holding||this.isT(a.s)&&this.tac[a.s].ph==="post"){const p=a.plan[a.pi],d=p&&p.x?Math.hypot(p.x-a.x,p.y-a.y):0;if(d<3.5||this.time-a.saw<.7){a.look=a.seenAt;a.goal=d>.5&&d<3.5?[p.x,p.y]:null;a.run=.5;return}}
+   else
+   {if(a.hp<35&&a.e.sen>R()*1.2){a.look=a.seenAt;a.goal=a.backP||null;return}if(this.time-a.saw<.9){a.look=a.seenAt;a.goal=null;return}}}
   if(a.trd>this.time&&a.trP&&a.hp>25){a.goal=a.trP;a.run=1;a.look=a.trP;if(Math.hypot(a.trP[0]-a.x,a.trP[1]-a.y)<1.5)a.trd=0;return}
   // hear a defuse: go stop it
   if(b.st==="planted"&&this.isT(a.s)){const d=this.teams[1-a.s].ag.find(q=>q.act==="defuse"&&q.hp>0);if(d&&!a.flee&&(d.actT>.35+(1-a.e.sen)*.6)&&this.dfT(d)-d.actT<b.tl){a.goal=N.los(a.x,a.y,b.x,b.y)&&!this.smoked(a.x,a.y,b.x,b.y)?null:[b.x,b.y];a.look=[b.x,b.y];a.run=1;if(!a.goal&&d.actT>1&&this.R()<.2&&a.nd.he)this.toss(a,"he",b.x,b.y);return}}
@@ -243,7 +247,8 @@ class Match{
   if(p.plant){if(this.bomb.by!==a){nx();return}if(this.inSiteAny(a.x,a.y))this.startPlant(a);else nx();return}
   if(p.defuse){if(this.bomb.st==="planted"&&Math.hypot(this.bomb.x-a.x,this.bomb.y-a.y)<1.6){a.act="defuse";a.actT=0;a.toDf=0;this.emit("defuse",{a})}else{a.toDf=0;nx()}return}
   const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<p.r||(p.r>1&&d<p.r+.4)){if(p.hold){a.goal=d>.35&&p.r<1?[p.x,p.y]:null;if(p.pp){// watch the ways in, glance at the bomb
-      const S=N.sites[this.bomb.site||"A"];if(!a.lkT||this.time>a.lkT){a.lkT=this.time+1.5+R()*2.5;a.lk=R()<.4?[this.bomb.x,this.bomb.y]:S.smoke[R.i(S.smoke.length)]}a.look=a.lk}
+      const S=N.sites[this.bomb.site||"A"];if(!a.lkT||this.time>a.lkT){a.lkT=this.time+1.5+R()*2.5;a.lk=this.eye(a,R()<.4?[this.bomb.x,this.bomb.y]:S.smoke[R.i(S.smoke.length)])}a.look=a.lk}
+     else if(p.look&&d<.8&&p.lc!==a.id&&(p.lc=a.id,N.ray(a.x,a.y,Math.cos(Math.atan2(p.look[1]-a.y,p.look[0]-a.x)),Math.sin(Math.atan2(p.look[1]-a.y,p.look[0]-a.x)),20)<2.2)&&(p.look=this.ahead(a,p.look)||p.look,0));
      else if(p.cl)this.clearLook(a)||this.scan(a);else if(p.look)a.look=p.look;else this.scan(a);a.lk2=1;
      // a smoke for the door when they come, a peek when bored
      if(a.holding&&!this.isT(a.s)&&!a.thr){const q=this.intel[a.s].filter((o,i)=>o&&this.ag[i].hp>0&&this.time-o.t<2&&Math.hypot(o.x-p.look?.[0],o.y-p.look?.[1])<7);if(q.length>=(2-a.e.util)&&R()<.12){const k=a.nd.fire?"fire":a.nd.he?"he":a.nd.smoke?"smoke":null;if(k&&Math.hypot(p.look[0]-a.x,p.look[1]-a.y)>4)this.toss(a,k,p.look[0]+R.g(),p.look[1]+R.g())}}
@@ -253,7 +258,7 @@ class Match{
   if(this.isT(a.s)){if(t.ph==="setup"&&!t.fast&&a.stg&&Math.hypot(a.stg.x-a.x,a.stg.y-a.y)<11)a.run=t.slow?.45:.55;if(t.slow&&t.ph==="setup")a.run=Math.min(a.run,.55)}
   else if(a.holding&&this.time>12&&a.group!=="R"&&!t.rot&&d<9)a.run=.5;
   if(p.slow){a.run=.5;if(p.lk)a.look=p.lk}
-  if(p.cl)this.clearLook(a)}
+  if(p.cl)this.clearLook(a);if(!a.look&&a.run>=.4){a.look=this.ahead(a,a.goal);a.lk2=1}}
  // a use for a grenade right now?
  nadeIdea(a){const N=this.N,R=this.R,nd=a.nd;if(!(nd.he||nd.flash||nd.fire||nd.smoke||nd.decoy))return false;const T=this.isT(a.s),t=this.tac[a.s];let q=null,bd=22;this.intel[a.s].forEach((o,i)=>{if(!o||this.ag[i].hp<=0||this.time-o.t>1.8)return;const d=Math.hypot(o.x-a.x,o.y-a.y);if(d>5.5&&d<bd){bd=d;q=o}});
   if(q){const los=N.los(a.x,a.y,q.x,q.y),pal=this.teams[a.s].ag.some(b=>b.hp>0&&Math.hypot(b.x-q.x,b.y-q.y)<4.2);if(pal)return false;if(nd.he&&bd<19){this.toss(a,"he",q.x+R.g()*(1.3-a.e.util),q.y+R.g()*(1.3-a.e.util));return true}if(nd.fire&&!los&&!T&&bd<16){this.toss(a,"fire",q.x,q.y);return true}if(nd.flash&&!los&&bd<15&&R()<.6){this.toss(a,"flash",lerp(a.x,q.x,.75),lerp(a.y,q.y,.75));return true}return false}
@@ -279,9 +284,9 @@ class Match{
   if(a.act){a.actT+=dt;const b=this.bomb;if(a.act==="plant"){if(a.actT>=3){a.act=null;a.toPl=0;a.bomb=0;const st=this.inSite(a.x,a.y,"A")?"A":"B";this.bomb={st:"planted",x:a.x,y:a.y,site:st,tl:this.bt,by:a};a.money=Math.min(16000,a.money+300);a.st.pl++;this.plT=this.time;this.emit("planted",{a,site:st});this.say("plant",{s:a.s,a:a.id,site:st})}return}
    if(b.st!=="planted"){a.act=null;return}if(a.fake&&a.actT>.55){a.act=null;a.fake=0;a.toDf=0;const t=this.tac[a.s];t.fkU=this.time+R.f(1.8,3);t.clr=this.time;const g=this.N.sites[b.site].post.slice().sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];if(g){a.plan=[{x:g.x,y:g.y,r:.6,hold:1,look:approach(this.N,g.x,g.y,...this.N.sites[b.site].doors[0].map(v=>v+.5))}];a.pi=0}return}if(a.actT>=this.dfT(a)){a.act=null;b.st="defused";a.st.df++;a.money=Math.min(16000,a.money+300);this.dfBy=a;this.emit("defused",{a});this.endRound(a.s,"defuse",a)}return}
   let want=a.ang;if(t){const dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy)||.1,ac=w.t==="sniper"?a.e.awp:a.e.aim;const pres=1+(this.cl[a.s]?.18*(1-a.e.comp):0)+Math.max(0,-this.mom[a.s])*.14*(1-a.e.comp)-Math.max(0,this.mom[a.s])*.05-(this.boost[a.s]>0?.03:0);
-   const base=(w.t==="sniper"?lerp(.026,.0055,ac):lerp(.03,.0095,ac))*pres*(a.fl>0?2.5:1)*(a.hurt>0?1.25-.2*a.e.comp:1),k=Math.exp(-dt*lerp(3.4,8.4,a.e.ref*.4+ac*.6));
+   const base=(w.t==="sniper"?lerp(.026,.0055,ac):lerp(.03,.0095,ac))*this.lv[a.s].er*pres*(a.fl>0?2.5:1)*(a.hurt>0?1.25-.2*a.e.comp:1),k=Math.exp(-dt*lerp(3.4,8.4,a.e.ref*.4+ac*.6));
    const lat=Math.abs(-dy/d*t.vx+dx/d*t.vy)/d;const s=base+lat*.035*(1.3-ac);a.errL=a.errL*k+R.g()*s*Math.sqrt(1-k*k);a.errV=a.errV*k+R.g()*s*.8*Math.sqrt(1-k*k);want=Math.atan2(dy,dx)+a.errL;
-   a.ang+=angDiff(a.ang,want)*(1-Math.exp(-dt*lerp(13,26,a.e.ref)));
+   a.ang+=angDiff(a.ang,want)*(1-Math.exp(-dt*lerp(13,26,a.e.ref)*this.lv[a.s].turn));
    if(a.cd<=0&&a.rel<=0&&a.mag[a.cur]>0&&a.vis[t.id]){const off=Math.abs(angDiff(a.ang,Math.atan2(dy,dx))),sp=Math.hypot(a.vx,a.vy),tol=Math.max(.34/d,.012)*(w.t==="sniper"?.8:w.t==="shotgun"?2.5:1.5);const still=sp<1.5||d<4||w.t==="smg"||w.t==="shotgun"||w.t==="zap"||a.cur==="rattler";if(w.t==="zap"&&d>2.6)return;
      const rest=w.auto&&w.t!=="mg"&&d>13&&a.burst>=(d>22?2:d>17?4:6);if(rest){a.burst=0;a.cd=.2+.2*(1-a.e.spr)}
      else if(off<tol&&still&&(w.t!=="sniper"||a.tT>.12+.3*(1-ac))){const vz=(a.hs?1.6:1.22)+a.errV*d;this.fire(a,a.ang,vz,0,d);a.burst++}}
@@ -298,7 +303,8 @@ class Match{
      if(z>1.5&&!head){this.emit("shot",{a,x:a.x+dx*wall,y:a.y+dy*wall,w:a.cur,h:0});continue}
      let dm=w.dmg*Math.pow(.93,Math.max(0,hd-w.rng*.35)/w.rng*6);if(head)dm*=w.t==="shotgun"?1.6:4;else if(z<.75)dm*=.75;const arm=hit.ar>0&&(!head||hit.hel)&&z>=.75;if(arm){const f=dm*w.ap;hit.ar=Math.max(0,hit.ar-dm*(1-w.ap)*.5);dm=f}this.emit("shot",{a,x:hit.x,y:hit.y-(head&&a.human?.6:0),w:a.cur,h:1,hd:head?1:0});if(!p)a.st.hits++;this.hurt(hit,dm,a,a.cur,head)}
    else this.emit("shot",{a,x:a.x+dx*wall,y:a.y+dy*wall,w:a.cur,h:0,dry})}}
- hurt(b,dm,a,by,head){if(b.hp<=0||this.phase==="done")return;const d=Math.min(b.hp,Math.max(1,Math.round(dm)));b.hp-=d;b.hurt=.35;b.lastHit=this.time;b.vx*=.5;b.vy*=.5;if(a&&a.s!==b.s){a.st.dmg+=d;b.dmgBy[a.id]=(b.dmgBy[a.id]||0)+d;if(NADE[by]&&by!=="flash")a.st.ud+=d;if(!b.tgt&&by!=="fire"){b.look=[a.x,a.y];b.ang+=angDiff(b.ang,Math.atan2(a.y-b.y,a.x-b.x))*(.3+.3*b.e.ref);this.spot(b,a,1)}}if(b.hp<=0)this.die(b,a,by,head)}
+ // once a round is decided nobody dies any more: whoever is standing keeps his gear
+ hurt(b,dm,a,by,head){if(b.hp<=0||this.phase!=="live")return;const d=Math.min(b.hp,Math.max(1,Math.round(dm)));b.hp-=d;b.hurt=.35;b.lastHit=this.time;b.vx*=.5;b.vy*=.5;if(a&&a.s!==b.s){a.st.dmg+=d;b.dmgBy[a.id]=(b.dmgBy[a.id]||0)+d;if(NADE[by]&&by!=="flash")a.st.ud+=d;if(!b.tgt&&by!=="fire"){b.look=[a.x,a.y];b.hitP=[a.x,a.y];b.hitT=this.time;b.ang+=angDiff(b.ang,Math.atan2(a.y-b.y,a.x-b.x))*(.3+.3*b.e.ref);this.spot(b,a,1)}}if(b.hp<=0)this.die(b,a,by,head)}
  die(b,a,by,head){b.hp=0;b.dead=this.time;b.act=null;b.tgt=null;b.st.d++;b.vx=b.vy=0;const s=1-b.s;let as=null,av=24;for(const i in b.dmgBy)if(+i!==(a?a.id:-1)&&b.dmgBy[i]>av){av=b.dmgBy[i];as=this.ag[i]}let fa=null;if(!as&&b.flBy&&b.flBy!==a&&this.time-b.flAt<2.6){as=b.flBy;fa=1}
   if(a&&a.s!==b.s){a.st.k++;a.ra++;if(head)a.st.hs++;a.money=Math.min(16000,a.money+(WP[by]?WP[by].rew:300));if(as){as.st.a++;as.asR=this.round}}
   if(!this.first&&a&&a.s!==b.s){this.first={k:a,v:b};a.st.ok++;b.st.od++}
@@ -306,7 +312,7 @@ class Match{
   if(b.bomb&&this.bomb.by===b&&this.bomb.st==="held"){b.bomb=0;this.bomb={st:"drop",x:b.x,y:b.y};this.emit("drop",{a:b})}
   const dk=b.prim||(WP[b.sec].price>=500?b.sec:null);if(dk)this.drops.push({k:dk,x:b.x+(this.R()-.5)*.8,y:b.y+.25,mag:b.mag[dk]??WP[dk].mag,an:this.R()*TAU,o:dk===b.prim?b.pOwn??b.id:b.id});
   // friends nearby go for the trade
-  if(a)for(const q of this.alive(b.s)){this.intel[q.s][a.id]={x:a.x,y:a.y,t:this.time,snd:0};if(!q.tgt&&!q.act&&Math.hypot(q.x-b.x,q.y-b.y)<9&&q.e.team*.8+q.aggr*.3>this.R()*1.1&&!q.ord){q.trd=this.time+2.6;q.trP=[a.x,a.y]}}
+  if(a)for(const q of this.alive(b.s)){this.intel[q.s][a.id]={x:a.x,y:a.y,t:this.time,snd:0};if(!q.tgt&&!q.act&&Math.hypot(q.x-b.x,q.y-b.y)<11&&(q.e.team*.8+q.aggr*.3)*Math.min(1.35,.4+this.lv[q.s].tm*.6)+(b.human?.4:0)>this.R()*1.1&&!q.ord&&!q.sv){q.trd=this.time+2.6;q.trP=[a.x,a.y]}}
   for(const z of[0,1]){const l=this.alive(z),o=this.alive(1-z).length;if(l.length===1&&o>=1&&!this.cl[z]&&(o>1)){this.cl[z]=l[0];this.clN[z]=o;this.emit("clutch",{a:l[0],n:o})}}
   if(this.phase!=="live")return;const nT=this.alive(this.ts).length,nC=this.alive(1-this.ts).length;if(!nC)this.endRound(this.ts,"elim");else if(!nT&&this.bomb.st!=="planted")this.endRound(1-this.ts,"elim")}
  explode(){const b=this.bomb;b.st="blown";this.emit("boom",{x:b.x,y:b.y});for(const a of this.ag)if(a.hp>0){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<BLAST)this.hurtBoom(a,(1-d/BLAST)*240)}if(this.phase==="live")this.endRound(this.ts,"boom")}
@@ -324,7 +330,9 @@ class Match{
  move(dt){const N=this.N,L=this.ag;for(const a of L){if(a.hp<=0)continue;let gx=0,gy=0,sp=0;const w=WP[a.cur];
    if(a.goal&&!a.act){const d=Math.hypot(a.goal[0]-a.x,a.goal[1]-a.y);if(d>.12){let tx=a.goal[0],ty=a.goal[1];if(!a.direct&&!(d<3&&N.walk(a.x,a.y,tx,ty))){const c=N.free(tx,ty),f=N.field(c[0],c[1]);if(!a.wp||a.wpk!==c[1]*MW+c[0]||(this.tick+a.id)%5===0||Math.hypot(a.wp[0]-a.x,a.wp[1]-a.y)<.25){let x=a.x|0,y=a.y|0;if(N.g[y*MW+x]){const q=N.free(x,y);x=q[0];y=q[1]}let best=[x+.5,y+.5],first=null;for(let n=0;n<9;n++){let bv=f[y*MW+x],bx=-1,by=0;for(let j=0;j<8;j++){const X=x+NX[j],Y=y+NY[j];if(!N.step(x,y,j))continue;if(f[Y*MW+X]<bv){bv=f[Y*MW+X];bx=X;by=Y}}if(bx<0)break;x=bx;y=by;if(!first)first=[x+.5,y+.5];if(N.walk(a.x,a.y,x+.5,y+.5))best=[x+.5,y+.5];else if(n>1)break}if(Math.hypot(best[0]-a.x,best[1]-a.y)<.3&&first)best=first;a.wp=best;a.wpk=c[1]*MW+c[0]}tx=a.wp[0];ty=a.wp[1]}
      const q=Math.hypot(tx-a.x,ty-a.y)||1;gx=(tx-a.x)/q;gy=(ty-a.y)/q;sp=5*w.spd*(a.run===undefined?1:a.run)*(a.hurt>0?.72:1)*Math.min(1,d/.4+.2)}}
-   for(const b of this.teams[a.s].ag)if(b!==a&&b.hp>0){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<1.15&&d>.001){gx+=dx/d*(1.15-d)*1.1;gy+=dy/d*(1.15-d)*1.1;if(sp<1.4&&d<.8)sp=1.4}}
+   let slow=1;for(const b of this.teams[a.s].ag)if(b!==a&&(b.hp>0||b===this.me&&b.human&&this._hp>0)){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),me=b.human&&!a.act,w=me?1.5:1.15;if(d<w&&d>.001){gx+=dx/d*(w-d)*(me?1.7:1.1);gy+=dy/d*(w-d)*(me?1.7:1.1);if(sp<1.4&&d<.8||me&&sp<2.4&&d<1.2)sp=me?2.4:1.4}
+     // keep a gap to the man in front
+     if(sp>1&&d<1.9&&!a.tgt&&!me&&-(dx*gx+dy*gy)/(d||1)>.72&&(b.vx*gx+b.vy*gy)>.5)slow=Math.min(slow,.5+.5*clamp((d-1)/.9,0,1))}sp*=slow;
    const k=1-Math.exp(-dt*(sp?11:15));a.vx+=(gx*sp-a.vx)*k;a.vy+=(gy*sp-a.vy)*k;const r=.3,ox=a.x,oy=a.y;let nx=a.x+a.vx*dt;if(N.blk(a.x,a.y,nx+Math.sign(a.vx)*r,a.y-r*.8)||N.blk(a.x,a.y,nx+Math.sign(a.vx)*r,a.y+r*.8)){nx=a.x;a.vx=0}a.x=nx;let ny=a.y+a.vy*dt;if(N.blk(a.x,a.y,a.x-r*.8,ny+Math.sign(a.vy)*r)||N.blk(a.x,a.y,a.x+r*.8,ny+Math.sign(a.vy)*r)){ny=a.y;a.vy=0}a.y=ny;
    const mv=Math.hypot(a.x-ox,a.y-oy);if(sp>1&&a.goal){if(mv<dt*.5){a.stuck+=dt;if(a.stuck>.6){const c=N.free(a.x,a.y);a.wp=[c[0]+.5+(this.R()-.5)*.3,c[1]+.5+(this.R()-.5)*.3];a.vx=(a.wp[0]-a.x)*3;a.vy=(a.wp[1]-a.y)*3;a.x=lerp(a.x,c[0]+.5,.3);a.y=lerp(a.y,c[1]+.5,.3);if(a.stuck>3){a.plan.length>a.pi+1&&a.pi++;a.stuck=0;this.stk=(this.stk||0)+1}}}else a.stuck=Math.max(0,a.stuck-dt)}
    a.step+=mv;if(mv>dt*3.3){a.ft=(a.ft||0)+mv;if(a.ft>2){a.ft=0;this.hear(a,10,1.2);this.emit("foot",{a})}}}}
