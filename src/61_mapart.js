@@ -10,7 +10,7 @@ const TH={
 const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
 const LET={A:["01110","10001","10001","11111","10001","10001","10001"],B:["11110","10001","10001","11110","10001","10001","11110"]};
 const MAPPIC=new Map();
-function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=TH[m.theme],g=N.g,W=MW*16,H=MH*16;c=mkCv(W,H);const x2=c.getContext("2d"),im=x2.createImageData(W,H),D=im.data;const F=T.f.map(hx),S=T.s.map(hx),WL=T.w.map(hx),RM=hx(T.r),BR=T.b.map(hx),VD=hx(T.v);
+function mapPic(id,d3){const key=d3?id+"|3":id;let c=MAPPIC.get(key);if(c)return c;const N=nav(id),m=N.m,T=TH[m.theme],g=N.g,W=MW*16,H=MH*16;c=mkCv(W,H);const x2=c.getContext("2d"),im=x2.createImageData(W,H),D=im.data;const F=T.f.map(hx),S=T.s.map(hx),WL=T.w.map(hx),RM=hx(T.r),BR=T.b.map(hx),VD=hx(T.v);
  const hs=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},solid=(x,y)=>x<0||y<0||x>=MW||y>=MH||g[y*MW+x]===1;
  const far=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(solid(x,y)){let d=9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(!solid(x+i,y+j)&&x+i>0)d=Math.min(d,Math.max(Math.abs(i),Math.abs(j)));far[y*MW+x]=d}
  const pit=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&g[y*MW+x]===4,HT=(x,y)=>x<0||y<0||x>=MW||y>=MH?0:N.ht[y*MW+x];const PT={desert:['#3fa7a0','#2f8b87','#8fe0d2'],docks:['#1b4468','#163a5a','#4f86ad'],snow:['#5fb4dd','#4a9cc7','#d5f3ff'],city:['#1c2c4c','#16233f','#ff4fa0'],jungle:['#2f7f78','#276a66','#8fd6b8'],factory:['#c8501c','#9c3511','#ffc04a'],village:['#3f7fae','#336a94','#a9d8ee']}[m.theme].map(hx);const inR=(r,x,y)=>x>=r[0]&&y>=r[1]&&x<r[0]+r[2]&&y<r[1]+r[3];
@@ -30,14 +30,14 @@ function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=T
    // shade next to walls
    let sh=0;if(solid(x,y-1))sh=Math.max(sh,1-v/9);if(solid(x-1,y))sh=Math.max(sh,(1-u/6)*.75);if(!solid(x,y-1)&&!solid(x-1,y)&&solid(x-1,y-1))sh=Math.max(sh,(1-Math.max(u/6,v/9))*.8);if(sh>0)k*=1-.42*(sh>b*.9?.9:.35)*Math.min(1,sh+.4);
    // raised floors catch the light and end in a small cliff; ramps are steps
-   const h=HT(x,y);if(h===1){k*=1.1;c=[lerp(c[0],255,.08),lerp(c[1],246,.07),lerp(c[2],225,.03)];const lo=(a,b)=>!solid(a,b)&&!pit(a,b)&&HT(a,b)<.5;if(lo(x,y+1)&&v>=6){const vv=v-6,bk=((vv%4)===3||((X+((vv>>2)%2)*4)%8)===0);c=vv===0?RM:bk?BR[2]:BR[0];k=vv===0?1.15:vv>7?.7:.95}else if((lo(x+1,y)&&u>13)||(lo(x-1,y)&&u<2)||(lo(x,y-1)&&v<2)){c=RM;k=u===15||u===0?.7:1.1}}
+   const h=HT(x,y);if(h===1){k*=1.1;c=[lerp(c[0],255,.08),lerp(c[1],246,.07),lerp(c[2],225,.03)];const lo=(a,b)=>!solid(a,b)&&!pit(a,b)&&HT(a,b)<.5;if(d3&&lo(x,y+1)&&v>13){c=RM;k=1.12}else if(!d3&&lo(x,y+1)&&v>=6){const vv=v-6,bk=((vv%4)===3||((X+((vv>>2)%2)*4)%8)===0);c=vv===0?RM:bk?BR[2]:BR[0];k=vv===0?1.15:vv>7?.7:.95}else if((lo(x+1,y)&&u>13)||(lo(x-1,y)&&u<2)||(lo(x,y-1)&&v<2)){c=RM;k=u===15||u===0?.7:1.1}}
    else if(h===.5){const vt=[[0,-1],[0,1],[0,-2],[0,2]].some(([a,b])=>HT(x+a,y+b)===1),hz=[[-1,0],[1,0],[-2,0],[2,0]].some(([a,b])=>HT(x+a,y+b)===1),d=vt&&!(HT(x-1,y)===1||HT(x+1,y)===1)?1:hz?0:1,q=d?Y%6:X%6;k*=q===0?.58:q===1?1.24:q>3?.94:1.06}
    else if(!solid(x,y-1)&&HT(x,y-1)===1&&v<6)k*=.62+v*.055;else if(!solid(x-1,y)&&HT(x-1,y)===1&&u<4)k*=.74;
    put(X,Y,c,k)}
   else{const op=!solid(x,y+1),fd=far[y*MW+x];
-   if(op&&v>=5){// the wall's front
+   if(!d3&&op&&v>=5){// the wall's front
     const vv=v-5,brk=T.pat==="snow"||T.pat==="asph"||T.pat==="conc"?(X%16===0||vv===5):((vv%4)===3||((X+((vv>>2)%2)*4)%8)===0);let c=brk?BR[2]:hs((X+((vv>>2)%2)*4)>>3,(y*4+(vv>>2)))>.75?BR[1]:BR[0],k=vv===0?1.22:vv>9?.72:1;put(X,Y,c,k)}
-   else{let c=WL[hs(X>>1,Y>>1)<.1?1:0],k=1;const N1=!solid(x,y-1),Ea=!solid(x+1,y),We=!solid(x-1,y);const e=(N1&&v<2)||(Ea&&u>13)||(We&&u<2)||(op&&v>=3)||(!solid(x+1,y-1)&&u>13&&v<2)||(!solid(x-1,y-1)&&u<2&&v<2)||(!solid(x+1,y+1)&&u>13&&v>13)||(!solid(x-1,y+1)&&u<2&&v>13);
+   else{let c=WL[hs(X>>1,Y>>1)<.1?1:0],k=1;const N1=!solid(x,y-1),Ea=!solid(x+1,y),We=!solid(x-1,y);const e=(N1&&v<2)||(Ea&&u>13)||(We&&u<2)||(op&&(d3?v>=13:v>=3))||(!solid(x+1,y-1)&&u>13&&v<2)||(!solid(x-1,y-1)&&u<2&&v<2)||(!solid(x+1,y+1)&&u>13&&v>13)||(!solid(x-1,y+1)&&u<2&&v>13);
     if(e){c=RM;if(Ea&&u===15)k=.8}else{const dk=clamp((fd-1.4)/2.2,0,1);if(T.deco==="tiles"){const a=(X+((Y>>2)%2)*3)%6;k=(Y%4===3||a===0)?.84:1.02}else if(T.deco==="water"&&fd>=3){c=[27,58,92];const w=Math.sin(Y*.8+Math.sin(X*.12)*2.5);k=w>.9?1.5:1}else if(T.deco==="snow"){k=.98+hs(X>>2,Y>>2)*.05}
      c=[lerp(c[0]*k,VD[0],dk*.75),lerp(c[1]*k,VD[1],dk*.75),lerp(c[2]*k,VD[2],dk*.75)];k=1}
     put(X,Y,c,k)}}}
@@ -56,14 +56,14 @@ function mapPic(id){let c=MAPPIC.get(id);if(c)return c;const N=nav(id),m=N.m,T=T
  for(const s of["A","B"]){const r=m[s],z=7,w=5*z,h=7*z,cx=Math.round((r[0]+r[2]/2)*16-w/2),cy=Math.round((r[1]+r[3]/2)*16-h/2);x2.globalAlpha=T.glow?.55:.42;for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(LET[s][j][i]==="1")for(let b=0;b<z;b++)for(let a=0;a<z;a++){const X=cx+i*z+a,Y=cy+j*z+b;if(g[(Y>>4)*MW+(X>>4)]===0&&hs(X,Y)>.13)q(T.paint,X,Y)}
   const Q=(x,y,w,h)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=x+i,Y=y+j;if(g[(Y>>4)*MW+(X>>4)]===0&&(X+Y)%10<6)q(T.paint,X,Y)}},X0=r[0]*16+8,Y0=r[1]*16+8,W0=r[2]*16-16,H0=r[3]*16-16;Q(X0,Y0,W0,3);Q(X0,Y0+H0-3,W0,3);Q(X0,Y0,3,H0);Q(X0+W0-3,Y0,3,H0);x2.globalAlpha=1}
  // boxes
- const C1=T.crate,C2=T.alt;m.tall.forEach((r,i)=>{const X=r[0]*16,Y=r[1]*16,w=r[2]*16,h=r[3]*16,K=i%3===1?C2:C1,up=7;x2.globalAlpha=.32;q("#000",X+w,Y+4,5,h-2);q("#000",X+3,Y+h,w+1,4);x2.globalAlpha=1;q("#12151f",X-1,Y-up-1,w+2,h+up+2);q(K[0],X,Y-up,w,h-4);q(K[2],X,Y-up,w,2);q(K[2],X,Y-up,2,h-4);q(K[1],X+w-2,Y-up+2,2,h-6);const fy=Y+h-up-4,fh=up+4;q(K[1],X,fy,w,fh);q(bvShade(K[1],-.3),X,fy+fh-2,w,2);q(K[2],X,fy,w,1);
+ const C1=T.crate,C2=T.alt;if(!d3)m.tall.forEach((r,i)=>{const X=r[0]*16,Y=r[1]*16,w=r[2]*16,h=r[3]*16,K=i%3===1?C2:C1,up=7;x2.globalAlpha=.32;q("#000",X+w,Y+4,5,h-2);q("#000",X+3,Y+h,w+1,4);x2.globalAlpha=1;q("#12151f",X-1,Y-up-1,w+2,h+up+2);q(K[0],X,Y-up,w,h-4);q(K[2],X,Y-up,w,2);q(K[2],X,Y-up,2,h-4);q(K[1],X+w-2,Y-up+2,2,h-6);const fy=Y+h-up-4,fh=up+4;q(K[1],X,fy,w,fh);q(bvShade(K[1],-.3),X,fy+fh-2,w,2);q(K[2],X,fy,w,1);
    if(m.theme==="docks"||m.theme==="snow"){for(let k=4;k<w-2;k+=4){q(K[1],X+k,Y-up+3,1,h-9);q(bvShade(K[1],-.25),X+k,fy+2,1,fh-3)}}else if(m.theme==="jungle"){q(K[1],X+5,Y-up+5,w-10,1);q(K[1],X+5,Y-up+h-12,w-10,1);q("#6f8f4a",X+2,Y-up+1,7,3);q("#6f8f4a",X+w-8,Y-up+h-10,6,4)}
    else{for(let k=8;k<w;k+=8)q(K[1],X+k,Y-up+2,1,h-7);q(bvShade(K[1],-.25),X+4,fy+3,w-8,1);q(K[1],X+3,Y-up+3,w-6,1);q(K[1],X+3,Y-up+h-9,w-6,1)}});
- m.low.forEach((r,i)=>{const X=r[0]*16,Y=r[1]*16,w=r[2]*16,h=r[3]*16;x2.globalAlpha=.3;q("#000",X+2,Y+h-2,w,4);x2.globalAlpha=1;
+ if(!d3)m.low.forEach((r,i)=>{const X=r[0]*16,Y=r[1]*16,w=r[2]*16,h=r[3]*16;x2.globalAlpha=.3;q("#000",X+2,Y+h-2,w,4);x2.globalAlpha=1;
   if(r[2]*r[3]===1){const K=i%2?C1:C2;q("#12151f",X+2,Y,12,16);q(K[0],X+3,Y+1,10,14);q(K[2],X+3,Y+1,10,4);q(K[1],X+4,Y+2,8,2);q(K[1],X+11,Y+5,2,10);q(bvShade(K[1],-.2),X+3,Y+8,10,1);q(bvShade(K[1],-.2),X+3,Y+13,10,1);q(K[2],X+5,Y+5,1,9)}
   else{const s=m.theme==="snow"?["#8fa3b8","#b4c6d8","#6a7f96"]:m.theme==="city"?["#54587a","#7a7fa8","#3a3e5c"]:["#a8946a","#c9b588","#7f6d49"];const hor=w>h;q("#12151f",X+1,Y+1,w-2,h-1);const nx=hor?w/8:(w-4)/6,ny=hor?2:h/6;for(let j=0;j<Math.floor(ny);j++)for(let k=0;k<Math.floor(hor?w/8:2);k++){const bx=X+2+k*(hor?8:6)+(hor&&j%2?1:0),by=Y+2+j*(hor?6:5);const bw=Math.min(hor?7:6,X+w-2-bx);if(bw>1){q(s[0],bx,by,bw,5);q(s[1],bx,by,bw,1);q(s[2],bx,by+4,bw,1);q(s[2],bx+bw-1,by,1,5)}}}});
- dress(x2,N,T,q,R,hs,solid,far);
- MAPPIC.set(id,c);c.lv={1:c};return c}
+ dress(x2,N,T,q,R,hs,solid,far,d3);
+ MAPPIC.set(key,c);c.lv={1:c};return c}
 const picLv=(c,k)=>c.lv[k]||(c.lv[k]=up4(c,k));
 // a small preview for menus
 function mapThumb(id,w){const p=mapPic(id),c=mkCv(w,Math.round(w*.625)),g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(p,0,0,c.width,c.height);c.className="mthumb";return c}
