@@ -49,3 +49,4 @@
 @media(max-width:900px),(pointer:coarse){.oplist{grid-template-columns:repeat(11,minmax(74px,1fr))}}
 @media(max-width:560px){.oplist{grid-template-columns:repeat(4,1fr)}.menb{top:max(8px,env(safe-area-inset-top))!important}.menb button,.menb.b{padding:8px 10px}}
 .vw3{display:grid;gap:6px;justify-items:center}
+.gturn{max-width:100%;height:auto!important;cursor:grab;touch-action:none}
