@@ -2,12 +2,12 @@
 // materials: light, base, shade, deep
 const GM={k:["#5a6476","#353c4a","#262b37","#191d27"],s:["#8f9bb0","#5d687b","#434c5c","#2c333f"],c:["#f2f6fb","#b9c3d1","#8793a5","#5b6576"],w:["#d8955a","#a8632f","#7f4620","#562c12"],W:["#b5713c","#84491f","#5f3213","#3d1f0b"],t:["#dcc698","#b59b67","#8f784b","#665432"],g:["#8ea066","#647646","#495833","#313c22"],b:["#7287ac","#465a80","#33435f","#222d42"],o:["#ffb36a","#e57a2c","#b5541a","#7c360e"],r:["#f0776a","#c23c36","#8f2727","#5e1717"],v:["#a894d8","#6b559f","#4d3b78","#33264f"],y:["#fff0a0","#f0c53c","#b98e20","#7a5b12"],n:["#cfe6da","#83a896","#5f8272","#42604f"]};
 const GUNART={};
-function gunArt(k){let A=GUNART[k];if(A)return A;const at0=k.split("~"),d=GUNS[at0[0]],W=d.W||96,H=d.H||36,m=new Array(W*H),id=new Int16Array(W*H);let n=0;const ov=[];
+function gunArt(k){let A=GUNART[k];if(A)return A;const at0=k.split("~"),d=GUNS[at0[0]],W=d.W||96,H=d.H||36,m=new Array(W*H),id=new Int16Array(W*H);let n=0;const ov=[],Q3=[];let own=0;const rec=(k,o)=>{if(!own)Q3.push(Object.assign({k},o))};
  const put=(x,y,M)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<H){m[y*W+x]=M;id[y*W+x]=n}};
- const r=(M,x,y,w,h)=>{n++;for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(x+i,y+j,M)};
- const q=(M,...p)=>{n++;let y0=99,y1=0;for(const a of p){y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}for(let y=y0|0;y<=y1;y++){const xs=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],Y=y+.5;if((a[1]<=Y&&b[1]>Y)||(b[1]<=Y&&a[1]>Y))xs.push(a[0]+(Y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)for(let x=Math.round(xs[i]);x<Math.round(xs[i+1]);x++)put(x,y,M)}};
- const l=(c,x,y,w=1,h=1)=>ov.push([c,x,y,w,h]);const cut=(x,y,w,h)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=(y+j)*W+x+i;m[o]=null;id[o]=0}};
- const P={r,q,l,cut,
+ const r=(M,x,y,w,h)=>{n++;rec("r",{M,x,y,w,h});for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(x+i,y+j,M)};
+ const q=(M,...p)=>{n++;rec("q",{M,p});let y0=99,y1=0;for(const a of p){y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}for(let y=y0|0;y<=y1;y++){const xs=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],Y=y+.5;if((a[1]<=Y&&b[1]>Y)||(b[1]<=Y&&a[1]>Y))xs.push(a[0]+(Y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)for(let x=Math.round(xs[i]);x<Math.round(xs[i+1]);x++)put(x,y,M)}};
+ const l=(c,x,y,w=1,h=1)=>{rec("l",{c,x,y,w,h});ov.push([c,x,y,w,h])};const cut=(x,y,w,h)=>{rec("cut",{x,y,w,h});for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=(y+j)*W+x+i;m[o]=null;id[o]=0}};
+ const P0={r,q,l,cut,
   mag:(M,x,y,w,h,cv=0)=>{n++;for(let j=0;j<h;j++){const s=Math.round(cv*(j/h)**1.6);for(let i=0;i<w;i++)put(x+i+s,y+j,M)}for(let j=3;j<h-1;j+=3){const s=Math.round(cv*(j/h)**1.6);l("rgba(0,0,0,.28)",x+1+s,y+j,w-2,1)}},
   grip:(M,x,y,h=10,w=6)=>{q(M,[x,y],[x+w,y],[x+w-3,y+h],[x-4,y+h]);for(let i=2;i<h-1;i+=2)l("rgba(0,0,0,.3)",x-Math.round(i*.36)+1,y+i,w-3,1)},
   guard:(x,y,w=8,h=4)=>{r("k",x,y+h,w,1);r("k",x+w-1,y,1,h);l("#aab4c4",x+3,y,1,2)},
@@ -16,10 +16,11 @@ function gunArt(k){let A=GUNART[k];if(A)return A;const at0=k.split("~"),d=GUNS[a
   scope:(x,y,w,M="k",big=1)=>{r(M,x+3,y+1,w-6,3);r(M,x,y,5,5);r(M,x+w-6*big,y-(big>1?1:0),6*big,big>1?7:5);l("#7fe0ff",x+w-1,y+1,1,3);l("#d8f7ff",x+w-1,y+1,1,1);l("#e0b04a",x+(w>>1)-1,y-1,3,1);r("k",x+6,y+4,2,3);r("k",x+w-9,y+4,2,3)},
   sight:(x,y)=>{r("k",x,y,1,3);l("#ff6a4a",x,y,1,1)},
   sup:(x,y,w,M="k")=>{r(M,x,y,w,5);l("rgba(255,255,255,.18)",x+2,y+1,w-4,1);for(let i=4;i<w-1;i+=6)l("rgba(0,0,0,.35)",x+i,y,1,5)}};
- d.d(P);const ex=attDraw(P,d,at0);const tn=new Uint8Array(W*H);const c=mkCv(W,H),g=c.getContext("2d"),at=(x,y)=>x<0||y<0||x>=W||y>=H?0:id[y*W+x];
+ const P={};for(const k in P0)P[k]=k==="r"||k==="q"||k==="l"||k==="cut"?P0[k]:(...a)=>{rec(k,{a});own++;P0[k](...a);own--};
+ d.d(P);own=1;const ex=attDraw(P,d,at0);const tn=new Uint8Array(W*H);const c=mkCv(W,H),g=c.getContext("2d"),at=(x,y)=>x<0||y<0||x>=W||y>=H?0:id[y*W+x];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;const p=id[i],T=GM[m[i]],u=at(x,y-1)!==p,dn=at(x,y+1)!==p,d2=at(x,y+2)!==p,rt=at(x+1,y)!==p,lf=at(x-1,y)!==p;let t=u?0:dn?3:d2?2:rt&&!lf?2:1;if(u&&dn)t=1;tn[i]=t;g.fillStyle=T[t];g.fillRect(x,y,1,1)}
  for(const[c2,x,y,w,h]of ov){g.fillStyle=c2;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.round(x)+i,Y=Math.round(y)+j;if(at(X,Y))g.fillRect(X,Y,1,1)}}
- outline(c,"#0b0f1a");A={c,W,H,gx:d.g[0],gy:d.g[1],mz:[d.m[0]+ex,d.m[1]],sg:d.a.s,z:at0[1]||"iron",s:d.s||.25,hand:d.h,_m:m,_t:tn,_id:id,_ov:ov};return GUNART[k]=A}
+ outline(c,"#0b0f1a");A={c,W,H,gx:d.g[0],gy:d.g[1],mz:[d.m[0]+ex,d.m[1]],sg:d.a.s,z:at0[1]||"iron",s:d.s||.25,hand:d.h,p3:Q3,att:at0.slice(1),d,ex,_m:m,_t:tn,_id:id,_ov:ov};return GUNART[k]=A}
 // ---------- what goes on the gun. a.s: top of the rail where the sight sits, a.g: under the barrel, a.l: beside it
 function attDraw(p,d,k){const[,s,b,g,l]=k,A=d.a,[mx,my]=d.m,[x,y]=A.s;let ex=0;
  if(s==="dot"){p.r("k",x,y-2,8,2);p.r("k",x+1,y-7,6,5);p.l("#5a6476",x+2,y-6,4,1);p.l("#ff5a4a",x+6,y-5,1,2)}
