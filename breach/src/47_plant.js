@@ -6,11 +6,9 @@
  P.planRound=function(cfg){PR.call(this,cfg);const A=this.ag.filter(a=>!a.s),b=this.bomb,c=b.by;if(!c||c.human||!this.v7(c,"2"))return;
   // the defuser goes to somebody in the bigger group who has no wall to open and no shield to hold
   const n=g=>A.filter(o=>o.bot.g===g).length,s=o=>(o.human?-99:0)+n(o.bot.g)*2-(o.bot.br?3:0)-(o.op==="bulwark"?4:0)+(o.nd.smoke>0?2:0)+(o.i===c.i?.5:0);b.by=A.slice().sort((p,q)=>s(q)-s(p))[0]};
- // ---------- whoever opens a wall doesn't walk in first: he looks round the doors, and inside he waits for somebody to be with him
- P.breach=function(a,dt){const B=a.bot,q=B.br,H=this.H,T=this.time;if(q&&q.st===0&&!q.w.fl&&!q.co&&this.v7(a,"8")&&!a.act&&!a.rope&&!a.vlt){const l=this.lvl(a.z),L=B.path&&B.path[B.pi],here=H.near(a.x,a.y,a.z);if(L&&here!==q.w.out){const ins=H.room(l,a.x|0,a.y|0)!==".",nx=B.path[Math.min(B.path.length-1,B.pi+1)],goes=H.room(...H.npos(nx.n))!==".";
-    if(this.peekDoor(a,dt))return true;
-    if((ins||goes)&&this.left>55&&(q.wa||0)<9){const M=this.alive(0).filter(o=>o!==a);if(M.length&&!M.some(o=>Math.hypot(o.x-a.x,o.y-a.y)+Math.abs(o.z-a.z)*2<7)){q.wa=(q.wa||0)+dt;q.w8=0;a.mvx=a.mvy=0;this.watch(a,dt);if(a.id%2)a.st=1;return true}}
-    const r=BR.call(this,a,dt);if(ins&&this.left>60&&!a.run&&(!this.goT||this.nearIntel(a,12,4)))a.slow=1;return r}}
+ // ---------- whoever opens a wall leaves with his group, not after it, and takes the first good wall on his way instead of the one across the house
+ const GL=P.goLive;P.goLive=function(){GL.call(this);for(const a of this.ag)if(!a.s&&!a.human&&a.bot.br&&this.v7(a,"8"))a.bot.dl0=Math.max(1,a.bot.dl0-4)};
+ P.breach=function(a,dt){const B=a.bot,q=B.br,H=this.H,T=this.time;if(q&&q.st===0&&!q.co&&!a.act&&!a.rope&&!a.vlt&&!(q.nT>T)&&this.v7(a,"8")){q.nT=T+1.2;const l=this.lvl(a.z),s=H.near(a.x,a.y,a.z),soft=a.O.gad==="charge",left=q.w.out===s?0:B.path&&B.goal===q.w.out?B.path.length-B.pi:99;if(l===this.S.l&&left>4){const c=[];for(const w of this.walls){const m=H.meta.get(w.e),d=Math.hypot(w.x-a.x,w.y-a.y);if(d>9||w.e===q.w.e||soft&&m.rf||H.pass(w.e).k||!H.stand(...H.npos(w.out))||this.ag.some(o=>o!==a&&o.bot&&o.bot.br&&o.bot.br.w.e===w.e))continue;c.push([d-(m.rf?1.5:0),w])}c.sort((p,q)=>p[0]-q[0]);for(const[,w]of c.slice(0,3)){const p=s===w.out?[]:H.path(s,w.out,1,n=>this.siteSet.has(n)?40:0);if(p&&p.length<left*.6&&!p.some(o=>this.siteSet.has(o.n))){q.w=w;q.try=0;B.path=null;break}}}}
   return BR.call(this,a,dt)};
  // ---------- the carrier
  P.attack=function(a,dt){const b=this.bomb,B=a.bot,H=this.H,T=this.time;if(this.goT&&b.by===a&&b.st!=="planted"&&!a.act&&!a.tgt&&!a.rope&&!a.vlt&&!B.od&&this.v7(a,"3")){const nr=H.near(a.x,a.y,a.z);if(!this.siteSet.has(nr)){const A=this.alive(0),D=this.alive(1).length,ins=A.filter(o=>o!==a&&this.siteSet.has(H.near(o.x,o.y,o.z))).length,q=this.nearIntel(a,7,1.5);
