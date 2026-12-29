@@ -49,3 +49,11 @@ More plants, bans, operator pools, careers.
 - 2D (`71_flat.js`): `CFG.view==="2d"` when playing, `CFG.cview==="2d"` when coaching; `is2()` tells. Same renderer with `cam.mode==="flat"` (`C3.ob` = how much walls lean). `flatCam` follows, `flatAim` turns the mouse into yaw and pitch, `flatMove` turns keys into body directions, `flatFog` darkens what he can't see. No pointer lock in 2D. Trees and lamps are never cut (`pr===2`) and get holes where someone stands (`hl`).
 - Tests: `flat.py` (mouse and keys in 2D), `flat2.py` (pictures), `fuzz.py` with env `VW` (fp/tp/2d) and `MP`, `opwin.js`.
 - Balance: attackers win 50% of 540 rounds. By map (90 each): lodge 46, bank 34, station 52, casino 56, lab 62, theater 44. A good player wins 70/52/38/23% of rounds on easy/normal/hard/elite.
+
+## v6: thinking ahead, solid guns, relief and light
+- `src/46_mind.js`: brain on top of 40-44. `v5:1` (or `[0,1]`) gives a team the older brain, `no:"letters"` switches single ideas off (`v6(a,"x")`). Core: `bel`, 20 guesses per enemy that wander, move with sounds and sightings, and vanish where somebody looks. `attend` turns them into where to look, `danger` into path cost, `mass` into grenade targets and "is the room empty". `memOf` remembers over the rounds of a match where people were killed from; defenders avoid spots the others know (`knownSpot`).
+- Learned with `test/duel.js`: who already aims at the right place wins 4 of 5 fights. `test/aim.js`: guesses are within 4 m 60% of the time.
+- Against the v5 brain, single rounds: defence 63% of 180, attack about 50% (1500 rounds, no clear gain). v6 against itself in whole matches (`test/bal.js`): attack 50% of 814, plants 12%.
+- Guns: `59_guns.js` still lists the parts, `64_guns3d.js` builds a solid shape for each part and for every attachment (`sight3`, `muz3`, `scope3`, `can3`). Magazines are the last part of the mesh (`ms`) so they can come out in a reload. `gunShot` = photo for menus, `gunTurn` = the one you can turn. Sights are hollow: the aim line is 5 units above the rail, 1.7 for iron sights.
+- Shader: relief from the texture itself, shine per stuff (`G3.tm`), floor reflections and light shafts in the last pass. All off with the light setting (`det`).
+- Tests: `guns3.py [gun]`, `hands.py name=key,ads,reload`, `scene.py`, `fx.py`, `duel.js`, `aim.js`, `bal.js`.
