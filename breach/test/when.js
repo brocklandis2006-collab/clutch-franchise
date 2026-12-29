@@ -1,0 +1,6 @@
+// when and where do people die. when.js rounds
+const E=require("./lib.js"),{SH}=E,N=+process.argv[2]||60,c={},inc=(k,v=1)=>c[k]=(c[k]||0)+v;
+for(let i=0;i<N;i++){const M=new E.Siege({map:E.HOUSES[i%E.HOUSES.length].id,seed:i*131,teams:[E.mkT("n",72,i),E.mkT("o",72,i+70)],first:i%2});M.start({});let g=0;while(M.phase!=="over"){M.step();const H=M.H;if(M.goT&&!g){g=1;inc("go rounds");inc("go time",M.live-M.left);inc("attackers at go",M.alive(0).length);inc("defenders at go",M.alive(1).length);const A=M.alive(0);inc("in/near rooms at go",A.filter(a=>Math.hypot(a.x-M.entries[0].x,a.y-M.entries[0].y)<12).length)}
+ for(const e of M.ev.splice(0)){if((e.t==="kill"||e.t==="down")&&e.by&&e.by.s!==e.b.s&&M.phase==="live"&&!e.b._c){e.b._c=1;const b=e.b,k=e.by,o=q=>{const l=M.lvl(q.z),r=H.room(l,q.x|0,q.y|0);return r==="."?"outside":M.siteSet.has(H.near(q.x,q.y,q.z))?"rooms":"inside"};const w=M.goT?"after go":"before go";inc((b.s?"D":"A")+" dies "+w);inc((b.s?"D":"A")+" dies "+o(b)+" by "+o(k));inc((b.s?"D":"A")+" dist",Math.hypot(b.x-k.x,b.y-k.y));inc((b.s?"D":"A")+" n")}if(e.t==="plant"||e.t==="planted")inc("planted")}}
+ inc(M.hist[0].s?"D won":"A won");if(!g)inc("never went")}
+for(const k of Object.keys(c).sort())console.log(k.padEnd(34),(c[k]/N).toFixed(2));

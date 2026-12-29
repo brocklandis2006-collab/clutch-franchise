@@ -1,0 +1,4 @@
+// tactics against the old brain, same players, split by side. ab2.js matches maps off
+const E=require("./lib.js"),N=+process.argv[2]||4,T={a:0,aw:0,d:0,dw:0};
+for(const mp of(process.argv[3]||"lodge,bank,station").split(",")){const Q={a:0,aw:0,d:0,dw:0,pl:0};for(let i=0;i<N;i++){const M=new E.Siege({map:mp,seed:i*57+11,teams:[E.mkT("n",72,i),E.mkT("o",72,i+70)],first:i%2,v2:1,off:process.argv[4]||""});while(!M.over){const x=E.play(M),s=M.hist[M.hist.length-1].s,at=(x.t===0)===(s===0);if(at){Q.a++;Q.aw+=x.t===0}else{Q.d++;Q.dw+=x.t===0}}}for(const k in T)T[k]+=Q[k];console.log(mp.padEnd(8),"attack",Q.aw+"/"+Q.a,"defend",Q.dw+"/"+Q.d,((Q.aw+Q.dw)/(Q.a+Q.d)*100).toFixed(0)+"%")}
+console.log("ALL attack",(T.aw/T.a*100).toFixed(0)+"%","defend",(T.dw/T.d*100).toFixed(0)+"%","total",((T.aw+T.dw)/(T.a+T.d)*100).toFixed(0)+"% of",T.a+T.d);

@@ -1,0 +1,5 @@
+// players who have no way to the rooms when the round starts, or don't move although they want to. stuck.js rounds
+const E=require("./lib.js"),{SH}=E,N=+process.argv[2]||60;let n=0,no=0,st=0,far=0;for(let i=0;i<N;i++){const m=E.HOUSES[i%E.HOUSES.length].id,M=new E.Siege({map:m,seed:i*77+5,teams:[E.mkT("a",72,i),E.mkT("b",72,i+9)],first:i%2});M.start({});const H=M.H,ps=new Map();let k=0;
+ while(M.phase==="prep"){M.step();if(++k%30)continue;for(const a of M.ag)if(a.s){const w=!a.act&&(Math.abs(a.mvx)+Math.abs(a.mvy)>.1),q=ps.get(a)||{x:a.x,y:a.y,t:0};if(w&&Math.hypot(a.x-q.x,a.y-q.y)<.15)q.t++;else q.t=0;q.x=a.x;q.y=a.y;q.m=Math.max(q.m||0,q.t);ps.set(a,q)}}
+ for(const a of M.ag)if(a.s){n++;const p=H.path(H.near(a.x,a.y,a.z),M.siteN[0],0,null),q=ps.get(a);if(!p&&H.near(a.x,a.y,a.z)!==M.siteN[0]){no++;console.log("NO WAY",m,i,a.op,a.x.toFixed(1),a.y.toFixed(1),a.z.toFixed(1),"site",M.S.n)}if(q.m>=3){st++;console.log("PUSHING",m,i,a.op,a.x.toFixed(1),a.y.toFixed(1),q.m+"s",M.ob.filter(o=>Math.hypot(o.x-a.x,o.y-a.y)<1.6&&Math.abs(o.z-a.z)<2).map(o=>o.k).join())}}}
+console.log("defenders",n,"no way",no,"pushing",st);

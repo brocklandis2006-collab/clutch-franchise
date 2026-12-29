@@ -1,0 +1,12 @@
+const E=require("./load.js")("House,HOUSES,SH,mkRng");const{House,HOUSES,SH}=E;
+for(const m of HOUSES){let t=Date.now();const H=new House(m);console.log(m.name,"built in",Date.now()-t,"ms, wall sections",H.E.filter(Boolean).length,"soft",[...H.meta.values()].filter(q=>q.soft).length);
+ const sp=m.spawns.map(s=>H.near(m.at[0]+s.x,m.at[1]+s.y,H.G*SH));t=Date.now();const D=H.field(sp[0],0);console.log("field ms",Date.now()-t);
+ // every indoor cell can be reached without ropes
+ const bad={};let ok=0;for(let l=0;l<H.F;l++)for(let y=0;y<H.H;y++)for(let x=0;x<H.W;x++){if(H.room(l,x,y)==="."||!H.stand(l,x,y))continue;if(D[H.cid(l,x,y)]>=1e8){(bad[l+H.room(l,x,y)]=bad[l+H.room(l,x,y)]||[]).push([x-m.at[0],y-m.at[1]].join())}else ok++}console.log("reachable",ok,"not",JSON.stringify(bad));
+ for(const s of sp){const F=H.field(s,1);console.log("spawn",H.npos(s).join(),"stand",H.stand(...H.npos(s)),H.sites.map(q=>q.n+" "+Math.min(...q.cells.map(c=>F[H.cid(q.l,c[0],c[1])])).toFixed(0)).join(" | "))}
+ // plan
+ if(process.argv[2]===m.id)for(let l=0;l<H.F;l++){console.log("level",l);for(let y=m.at[1]-1;y<m.at[1]+H.hh+1;y++){let a="",b="";for(let x=m.at[0]-1;x<m.at[0]+H.hw+1;x++){const e=H.eh(l,x,y),q=H.meta.get(e),v=H.meta.get(H.ev(l,x,y)),hh=q=>!q?" ":q.k==="door"?"o":q.k==="win"?"w":q.k==="rail"?"~":q.soft?"-":"#";a+="+"+hh(q);b+=(hh(v)==="-"?"|":hh(v))+(H.stair[H.cid(l,x,y)]>=0?"/":!H.stand(l,x,y)&&H.room(l,x,y)!=="."?"x":H.room(l,x,y)==="."?" ":H.room(l,x,y))}console.log(a+"\n"+b)}}}
+// nothing may stand over a staircase or right where it ends, or inside a doorway
+for(const m of HOUSES){const H=new House(m),bad=[];for(const p of H.props)for(let y=Math.floor(p.y0+.01);y<=Math.floor(p.y1-.01);y++)for(let x=Math.floor(p.x0+.01);x<=Math.floor(p.x1-.01);x++){if(p.l>0&&H.stair[H.cid(p.l-1,x,y)]>=0||H.stair[H.cid(p.l,x,y)]>=0)bad.push(p.k+" on stairs "+[p.l,x-m.at[0],y-m.at[1]])}
+ for(const e of H.doors){const[l,x,y,h]=H.epos(e);for(const c of h?[[x,y],[x,y-1]]:[[x,y],[x-1,y]])if(!H.stand(l,...c))bad.push("door blocked "+[l,c[0]-m.at[0],c[1]-m.at[1]])}
+ for(const s of H.stairs){const ex={e:[s.x+s.w,s.y],w:[s.x-1,s.y],s:[s.x,s.y+s.h],n:[s.x,s.y-1]}[s.d];for(let k=0;k<2;k++){const x=ex[0]+(s.d==="s"||s.d==="n"?k:0),y=ex[1]+(s.d==="e"||s.d==="w"?k:0);if(!H.stand(s.l+1,x,y))bad.push("stairs end blocked "+[s.l+1,x-m.at[0],y-m.at[1]])}}console.log(m.id,"blocked spots:",bad.length?bad.join(" | "):"none")}
