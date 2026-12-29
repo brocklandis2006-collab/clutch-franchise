@@ -69,3 +69,8 @@ Bullets used to test only the spot under the feet (0.31 tiles), but the head is 
 - **Muzzle**: `View.muzz` (2.5D/top) and `gun3().mz` / `a.mz3` (3D) give the barrel tip; tracers and flashes start there.
 - The red cross on somebody in 2.5D test pictures is the player's crosshair on an enemy, not a drawing bug.
 - Tests: `ops3.py maps` (line-ups), `barrel.py` (freezes shots in all four views), `furnish.js`. Measured: attackers win 43 to 57% per map. Third person hides your own body when a wall pushes the camera right up to it.
+
+## v12.1 (Dec 28): High Rise spawn sight line
+- Brock: nearly unplayable because the spawns saw each other down mid (53 tiles). Three tall blocks now stagger mid: CT mid, by the hoist, T mid. `test/sight.js [map] [pic]` measures spawn lines on every map.
+- 60 matches: attackers 49%, plants 28% -> 44%, round length 32 s -> 45 s, first kill wins 78% -> 70%. `df` unchanged.
+- Saltworks, Neon Row, Foundry and Blackwater also have a spawn-to-spawn line, but 83 to 89 tiles long.

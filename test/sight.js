@@ -1,0 +1,8 @@
+// long sight lines: node test/sight.js [map] [pic]. Can the two spawns see each other, and how long is the longest line on the map?
+const E=require("./load.js")("MAPS,nav");const only=process.argv[2];
+for(const m of E.MAPS){if(only&&only!==m.id)continue;const N=E.nav(m.id),W=96,H=60,tl=r=>{const o=[];for(let y=r[1];y<r[1]+r[3];y++)for(let x=r[0];x<r[0]+r[2];x++)if(!N.solid(x,y))o.push([x+.5,y+.5]);return o},T=tl(m.t),C=tl(m.ct);
+ let n=0,max=0,cs=new Set();for(const a of T){let s=0;for(const b of C)if(N.los(...a,...b)){s=1;cs.add(b.join());max=Math.max(max,Math.hypot(a[0]-b[0],a[1]-b[1]))}n+=s}
+ // how far into the map the other side can see from inside its spawn
+ const all=tl([1,1,94,58]);let far=0,fl="",o30=0,cnt=0;for(const a of all){let l=0;for(let k=0;k<72;k++){const d=N.ray(a[0],a[1],Math.cos(k/72*Math.PI*2),Math.sin(k/72*Math.PI*2),99);if(d>l)l=d;if(d>far){far=d;fl=a.map(v=>v|0).join()+" to "+[a[0]+Math.cos(k/72*Math.PI*2)*d,a[1]+Math.sin(k/72*Math.PI*2)*d].map(v=>v|0).join()}}cnt++;if(l>38)o30++}
+ console.log(m.name.padEnd(15),"T spawn sees CT spawn",(n/T.length*100).toFixed(0).padStart(3)+"%","CT sees T",(cs.size/C.length*100).toFixed(0).padStart(3)+"%","longest",max.toFixed(0).padStart(3),"| longest anywhere",far.toFixed(0),fl.padEnd(15),"| ground with a line over 38:",(o30/cnt*100).toFixed(0)+"%");
+ if(process.argv[3])for(let y=0;y<H;y++)console.log(String(y).padStart(2),[...Array(W)].map((_,x)=>{const g=N.g[y*W+x],h=N.h(x,y);return g===1?"#":g===2?"T":g===3?"o":g===4?"~":g===5?"M":h===1?"^":h?"/":x>=m.t[0]&&x<m.t[0]+m.t[2]&&y>=m.t[1]&&y<m.t[1]+m.t[3]?"t":x>=m.ct[0]&&x<m.ct[0]+m.ct[2]&&y>=m.ct[1]&&y<m.ct[1]+m.ct[3]?"c":"."}).join(""))}
