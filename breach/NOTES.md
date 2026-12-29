@@ -57,3 +57,14 @@ More plants, bans, operator pools, careers.
 - Guns: `59_guns.js` still lists the parts, `64_guns3d.js` builds a solid shape for each part and for every attachment (`sight3`, `muz3`, `scope3`, `can3`). Magazines are the last part of the mesh (`ms`) so they can come out in a reload. `gunShot` = photo for menus, `gunTurn` = the one you can turn. Sights are hollow: the aim line is 5 units above the rail, 1.7 for iron sights.
 - Shader: relief from the texture itself, shine per stuff (`G3.tm`), floor reflections and light shafts in the last pass. All off with the light setting (`det`).
 - Tests: `guns3.py [gun]`, `hands.py name=key,ads,reload`, `scene.py`, `fx.py`, `duel.js`, `aim.js`, `bal.js`.
+
+## v7: getting the defuser down
+- `src/47_plant.js`: attackers only, on top of 46. `v6:1` (or `[0,1]`) in the options gives a team the older brain, `no:"digits"` switches single ideas off (`v7(a,"3")`).
+- Why plants were rare: the attack starts at the first kill, about 31 s in, with the defuser still about 21 steps away. The carrier went in last, so in half the rounds he never reached the rooms. Once there he waited as long as any defender was known to be in them, even one who was down.
+- Now: the carrier comes from the bigger group and has no wall to open. He goes in as soon as a friend is inside. One up, he plants in a corner nobody can look into (`hidSpot`). Players who are down don't count as enemies in the rooms.
+- Smoke goes between the plant spot and the likely defenders (`smokeFor`), or between somebody stepping back and whoever shot at him. Beacon scans when somebody is probably in range, Vane's decoy goes round a corner first, Quarry fires as soon as he sees a thin wall, wall openers leave with their group and take a nearer wall if there is one.
+- Whole matches, same seeds, v6 then v7: plants 14% of 900 rounds, then 26% of 907. Attack wins 51%, then 49%. Grenades unused 51%, then 40% (smoke used 12%, then 47%). Gadgets unused 65%, then 59%; attackers who used theirs 58%, then 65%.
+- By map in v7 (about 150 each): bank 45, casino 44, lab 58, lodge 48, station 56, theater 47.
+- Still weak: Tinder uses a charge in only a quarter of rounds, he is usually out before he gets to a wall. Rounds last about 63 s, too short for everything they carry. More plants did not make the attack win more.
+- Tried, no gain, not kept: holding the attack until everybody is at the rooms; wall openers waiting for company; Tinder blowing any thin wall with somebody behind it.
+- Tests: `plants.sh matches seed` (every core) or `plant.js`. `watch.js` counts Bulwark's shield and Magpie's drone as never used, `plant.js` doesn't.
