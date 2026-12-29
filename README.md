@@ -1,12 +1,17 @@
-# Clutch Franchise
+# Clutch Franchise and Breach Franchise
 
-A 16-bit esports management sim in one HTML file. Coach a team, run the org, or play as one of the five.
+Two 16-bit games in one page. Pick one from the start menu.
 
-**Play:** download `clutch-franchise.html` and open it in a browser. Saves stay in that browser.
+- **Clutch Franchise**: an esports management sim. Coach a team, run the org, or play as one of the five.
+- **Breach Franchise**: a tactical siege shooter. Break walls and take the room, or coach the team that does.
 
-- `clutch-franchise.html` the finished game
-- `src/` the code, joined into one page by `./build.sh`
-- `test/` automatic checks
-- `NOTES.md` start here to keep building
+**Play:** open the website, or download `index.html` and open it in a browser. Saves stay in that browser.
+
+- `index.html` the start menu with both finished games inside, made by `start/build.sh`
+- `clutch-franchise.html`, `src/`, `test/`, `NOTES.md` Clutch Franchise
+- `breach/` Breach Franchise, with its own `src/`, `test/` and `NOTES.md`
+- `build.sh` (and `breach/build.sh`) joins the code of one game into one page
+
+After changing a game: build it, copy the result over its finished `.html`, then run `start/build.sh` and `python3 start/test.py`.
 
 Fonts are Jersey 10 and Silkscreen. Their license is in `fonts/LICENSE`.

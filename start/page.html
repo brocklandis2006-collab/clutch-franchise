@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Franchise</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="{{icon}}"><link rel="apple-touch-icon" href="{{icon}}">
+<style>@font-face{font-family:J;src:url(data:font/woff2;base64,{{font}}) format('woff2')}
+*{box-sizing:border-box;margin:0}body{min-height:100vh;min-height:100dvh;background:#0b1020;color:#e8eefc;font:400 22px/1.15 J,sans-serif;display:grid;place-content:center;justify-items:center;gap:26px;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1{font:400 46px/1 J,sans-serif;text-shadow:0 4px 0 #050812}main{display:grid;grid-template-columns:repeat(2,minmax(0,460px));gap:24px}
+button{font:inherit;color:inherit;text-align:left;padding:0 0 18px;border:0;background:#18213c;cursor:pointer;box-shadow:0 0 0 3px #050812,0 8px 0 3px #050812}
+button img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;image-rendering:pixelated}button b{display:block;font-weight:400;font-size:38px;line-height:1;padding:16px 18px 6px;color:var(--c)}button span{display:block;padding:0 18px;color:#b4c0de}
+button:hover,button:focus-visible{outline:4px solid var(--c);background:#212c4f}button:active{transform:translateY(5px);box-shadow:0 0 0 3px #050812,0 3px 0 3px #050812}
+@media(max-width:640px){main{grid-template-columns:1fr;gap:20px}button img{aspect-ratio:2/1}h1{font-size:38px}}
+@media(max-height:460px){body{gap:14px}h1{font-size:30px}main{gap:18px;grid-template-columns:repeat(2,minmax(0,330px))}button{padding-bottom:10px}button img{aspect-ratio:5/2}button b{font-size:28px;padding-top:9px}button span{font-size:18px}}</style></head>
+<body><h1>Pick a game</h1><main>
+<button type="button" data-g="clutch" style="--c:#ffd23f"><img alt="" src="{{pic_clutch}}"><b>Clutch Franchise</b><span>Run an esports team, or play the match yourself</span></button>
+<button type="button" data-g="breach" style="--c:#ffa04a"><img alt="" src="{{pic_breach}}"><b>Breach Franchise</b><span>Break walls and take the room, five against five</span></button>
+</main>
+<script type="application/json" id="g-clutch">{{clutch}}</script>
+<script type="application/json" id="g-breach">{{breach}}</script>
+<script>"use strict";(()=>{
+// Both games are inside this page. Picking one writes it over the page, so each runs alone and keeps its own saves.
+const at=()=>{const h=location.hash.slice(1);return h==="clutch"||h==="breach"?h:""};
+const start=id=>{let h=JSON.parse(document.getElementById("g-"+id).textContent);
+ const back='<script>window.ALLGAMES=()=>{location.hash=""};window.addEventListener("hashchange",()=>{if(location.hash.slice(1)!=="'+id+'")location.reload()})<\/script>';
+ h=h.replace("<head>",()=>"<head>"+back);if(at()!==id)location.hash=id;document.open();document.write(h);document.close()};
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>start(b.dataset.g));
+// after a refresh: wait until this page is done, then go straight back to the game
+if(at()){document.body.style.visibility="hidden";window.addEventListener("load",()=>setTimeout(()=>start(at()),0))}else window.addEventListener("hashchange",()=>{if(at())location.reload()});
+})()</script></body></html>
