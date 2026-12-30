@@ -68,3 +68,7 @@ More plants, bans, operator pools, careers.
 - Still weak: Tinder uses a charge in only a quarter of rounds, he is usually out before he gets to a wall. Rounds last about 63 s, too short for everything they carry. More plants did not make the attack win more.
 - Tried, no gain, not kept: holding the attack until everybody is at the rooms; wall openers waiting for company; Tinder blowing any thin wall with somebody behind it.
 - Tests: `plants.sh matches seed` (every core) or `plant.js`. `watch.js` counts Bulwark's shield and Magpie's drone as never used, `plant.js` doesn't.
+
+## Real guns
+- Names, magazines and looks are real firearms. The keys (`basalt`, `tern` ...) stayed, so saves work. No maker's logos on the models. Damage was adjusted so damage per second stayed about the same: 142 rounds attack 51%, plants 25% (before: 140 rounds, 49%, 24%)
+- New part kinds in `59_guns.js` / `64_guns3d.js`: `dome` `tube` `drum` `cyl` `ribs` `bolt` `ring` `opt`. `64_guns3d.js` up to the menu photos is also Clutch's `src/64_guns3d.js`: change it here, then copy it there

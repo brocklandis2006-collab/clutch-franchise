@@ -55,7 +55,7 @@ function skinArt(k,sk){if(!sk)return gunArt(k);const key=skKey(k,sk);let S=SKART
   if(paint){const q=pt(Math.floor(x/z),Math.floor(y/z),sd,W/z,H/z),b=q<0?[18,16,22]:cs[q%4];const rub=wr>0?nHash(x,y,sd)*.5+vNoise(x/4,y/3,sd)*.5+(t===0?-.2:0):1;if(!(rub<wr*.62)){const v=tv[t];col=b.map(u=>clamp(v>1?u+(255-u)*(v-1)*1.1:u*v,0,255))}else col=col.map(u=>clamp(u*1.12+12,0,255))}put(i,...col)}
  g.putImageData(im,0,0);for(const[c2,x,y,w,h]of A._ov){g.fillStyle=c2;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.round(x)+i,Y=Math.round(y)+j;if(X>=0&&Y>=0&&X<W&&Y<H&&A._id[Y*W+X])g.fillRect(X,Y,1,1)}}
  if(sk.st&&sk.st.length){const t=mkCv(W,H),tg=t.getContext("2d");for(const[kd,x,y,zz]of sk.st){const s=stickerCv(kd,sk.own),d=Math.round(14*(zz||.7));tg.imageSmoothingEnabled=true;tg.drawImage(s,Math.round(x-d/2),Math.round(y-d/2),d,d)}tg.globalCompositeOperation="destination-in";tg.drawImage(A.c,0,0);g.drawImage(t,0,0)}
- outline(c,"#0b0f1a");S=Object.assign({},A,{c,hi:null});if(SKART.size>260)SKART.delete(SKART.keys().next().value);SKART.set(key,S);return S}
+ outline(c,"#0b0f1a");S=Object.assign({},A,{c,hi:null,skin:1});if(SKART.size>260)SKART.delete(SKART.keys().next().value);SKART.set(key,S);return S}
 const artSpr=A=>A.hi||(A.hi=up4(A.c,2));
 function skinPic(k,w,sk){const A=skinArt(k,sk),c=mkCv(A.W,A.H);c.getContext("2d").drawImage(A.c,0,0);c.className="gp";c.style.width=w+"px";c.style.height=Math.round(w*A.H/A.W)+"px";return c}
 // gloves: a pair, for menus

@@ -74,3 +74,7 @@ Bullets used to test only the spot under the feet (0.31 tiles), but the head is 
 - Brock: nearly unplayable because the spawns saw each other down mid (53 tiles). Three tall blocks now stagger mid: CT mid, by the hoist, T mid. `test/sight.js [map] [pic]` measures spawn lines on every map.
 - 60 matches: attackers 49%, plants 28% -> 44%, round length 32 s -> 45 s, first kill wins 78% -> 70%. `df` unchanged.
 - Saltworks, Neon Row, Foundry and Blackwater also have a spawn-to-spawn line, but 83 to 89 tiles long.
+
+## Real guns
+- Names and looks are real firearms, keys (`volk`, `sentry` ...) stayed, so saves and skins work. Magazines changed: Glock 17 (17), TEC-9 (20), CZ 75 Auto (16). 831 rounds: T win 52%, same as before
+- `src/64_guns3d.js` builds solid guns (same code as Breach). Skins are laid over the shape by `skinTex3`. Knives and grenades still use `gunFlat3` in `79_zview3.js`. `test/hands3.py volk sentry+wasp` = pictures in first person
